@@ -1,0 +1,193 @@
+<!-- src/app/features/auditorias/pages/auditorias-list/auditorias-list.html -->
+<div class="flex items-center justify-between mb-4">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Auditorías</h1>
+    <p class="text-sm text-gray-500 mt-1">Planificación y seguimiento de auditorías</p>
+  </div>
+  <app-button
+    label="Nueva auditoría"
+    icon="plus"
+    severity="primary"
+    (clicked)="abrirCrear()"
+  />
+</div>
+
+<app-card>
+  <!-- Filtros -->
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <div class="search-wrapper flex-1 min-w-50">
+      <svg class="search-icon text-sm" [pIcon]="'search'"></svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por código o nombre..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+    </div>
+    <app-filter-dropdown
+      [options]="estados"
+      [value]="filtroEstado()"
+      label="Estado"
+      placeholder="Todos"
+      [block]="false"
+      (valueChange)="filtroEstado.set($event)"
+    />
+    <app-button
+      icon="refresh"
+      variant="text"
+      severity="contrast"
+      (clicked)="recargar()"
+      [iconLoading]="data.isLoading()"
+    />
+  </div>
+
+  @if (data.isLoading() && !data.value()) {
+    <div class="flex items-center justify-center py-12">
+      <svg class="text-2xl text-primary animate-spin" [pIcon]="'spinner'"></svg>
+    </div>
+  } @else if (data.error()) {
+    <div class="msg msg-error">
+      <svg class="text-base shrink-0" [pIcon]="'times-circle'"></svg>
+      <span>Error al cargar auditorías.</span>
+    </div>
+  } @else if (auditoriasFiltradas().length === 0) {
+    <p class="text-sm text-gray-400 italic py-8 text-center">
+      {{ auditorias().length === 0 ? 'No hay auditorías registradas' : 'No hay auditorías que coincidan con los filtros' }}
+    </p>
+  } @else {
+    <div class="table-container">
+      <table class="table-root">
+        <thead>
+          <tr class="table-header-row">
+            <th class="table-th">Código</th>
+            <th class="table-th">Nombre</th>
+            <th class="table-th">Tipo</th>
+            <th class="table-th">Periodo</th>
+            <th class="table-th">Estado</th>
+            <th class="table-th">Auditor líder</th>
+            <th class="table-th text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of auditoriasFiltradas(); track a.id) {
+            <tr class="table-tr">
+              <td class="table-td font-mono text-xs">{{ a.codigo }}</td>
+              <td class="table-td font-medium text-gray-800 max-w-xs truncate" [title]="a.nombre">
+                {{ a.nombre }}
+              </td>
+              <td class="table-td">{{ TIPO_AUDITORIA_LABEL[a.tipo] }}</td>
+              <td class="table-td text-xs">
+                {{ formatFecha(a.fecha_inicio) }} → {{ formatFecha(a.fecha_fin) }}
+              </td>
+              <td class="table-td">
+                <span [class]="ESTADO_AUDITORIA_CLASS[a.estado]">{{ ESTADO_AUDITORIA_LABEL[a.estado] }}</span>
+              </td>
+              <td class="table-td">{{ a.auditor_lider }}</td>
+              <td class="table-td">
+                <div class="flex items-center justify-end gap-1">
+                  <app-button
+                    icon="flag"
+                    variant="text"
+                    severity="info"
+                    size="sm"
+                    tooltip="Ver hallazgos"
+                    (clicked)="verHallazgos(a)"
+                  />
+                  <app-button
+                    icon="arrow-right-arrow-left"
+                    variant="text"
+                    severity="warning"
+                    size="sm"
+                    tooltip="Cambiar estado"
+                    (clicked)="abrirCambiarEstado(a)"
+                  />
+                  <app-button
+                    icon="pencil"
+                    variant="text"
+                    severity="contrast"
+                    size="sm"
+                    tooltip="Editar"
+                    (clicked)="abrirEditar(a)"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>
+
+<!-- Modal crear/editar -->
+<app-dialog
+  [visible]="modalFormOpen()"
+  [header]="auditoriaEdit() ? 'Editar auditoría ' + auditoriaEdit()!.codigo : 'Nueva auditoría'"
+  size="lg"
+  (closed)="cerrarForm()"
+>
+  <app-auditoria-form
+    [auditoria]="auditoriaEdit()"
+    (saved)="onSaved()"
+    (cancelled)="cerrarForm()"
+  />
+</app-dialog>
+
+<!-- Modal cambiar estado -->
+<app-dialog
+  [visible]="modalEstadoOpen()"
+  [header]="'Cambiar estado: ' + (auditoriaEstado()?.codigo ?? '')"
+  size="sm"
+  (closed)="cerrarCambiarEstado()"
+>
+  <div class="space-y-4">
+    <p class="text-sm text-gray-600">
+      Estado actual:
+      <strong>{{ auditoriaEstado()?.estado ? ESTADO_AUDITORIA_LABEL[auditoriaEstado()!.estado] : '' }}</strong>
+    </p>
+    <app-select-field
+      [field]="nuevoEstadoForm.estado"
+      [options]="estadosOptions"
+      optionLabel="label"
+      optionValue="value"
+      label="Nuevo estado"
+      placeholder="Seleccionar..."
+    />
+    <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+      <app-button label="Cancelar" variant="outlined" severity="contrast" (clicked)="cerrarCambiarEstado()" />
+      <app-button label="Cambiar" severity="primary" (clicked)="confirmarCambiarEstado()" />
+    </div>
+  </div>
+</app-dialog>
+
+<!-- Modal ver hallazgos -->
+<app-dialog
+  [visible]="modalHallazgosOpen()"
+  [header]="'Hallazgos de ' + (auditoriaHallazgos()?.codigo ?? '')"
+  size="lg"
+  (closed)="cerrarHallazgos()"
+>
+  @if (loadingHallazgos()) {
+    <div class="flex items-center justify-center py-12">
+      <svg class="text-2xl text-primary animate-spin" [pIcon]="'spinner'"></svg>
+    </div>
+  } @else if (hallazgosAuditoria().length === 0) {
+    <p class="text-sm text-gray-400 italic py-8 text-center">Esta auditoría no tiene hallazgos</p>
+  } @else {
+    <div class="space-y-2">
+      @for (h of hallazgosAuditoria(); track h.id) {
+        <div class="border border-gris rounded-lg p-3">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-mono text-xs text-gray-500">{{ h.codigo }}</span>
+            <span class="font-medium text-sm">{{ h.titulo }}</span>
+          </div>
+          <p class="text-xs text-gray-500">Severidad: {{ h.severidad }} · Estado: {{ h.estado }}</p>
+        </div>
+      }
+    </div>
+  }
+  <div dialog-footer>
+    <app-button label="Cerrar" variant="outlined" severity="contrast" (clicked)="cerrarHallazgos()" />
+  </div>
+</app-dialog>

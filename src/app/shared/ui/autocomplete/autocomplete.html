@@ -1,0 +1,134 @@
+<div class="flex flex-col gap-1 w-full">
+  @if (label()) {
+    <label
+      [for]="inputId()"
+      class="text-sm font-semibold text-primary flex items-center gap-1"
+    >
+      {{ label() }}
+      @if (tooltip()) {
+        <svg
+          class="text-xs text-gray-400 cursor-help"
+          [appTooltip]="tooltip()!"
+          [tooltipPosition]="tooltipPosition()"
+          [pIcon]="'info-circle'"
+        ></svg>
+      }
+    </label>
+  }
+
+  <div #trigger class="ac-trigger relative w-full">
+    <svg class="ac-search-icon text-sm" [pIcon]="'search'"></svg>
+
+    <input
+      [id]="inputId()"
+      type="text"
+      role="combobox"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-autocomplete]="'list'"
+      [attr.aria-activedescendant]="
+        isOpen() && highlightedIndex() >= 0
+          ? inputId() + '-opt-' + highlightedIndex()
+          : null
+      "
+      [attr.aria-disabled]="disabled()"
+      autocomplete="off"
+      [value]="searchTerm()"
+      [disabled]="disabled()"
+      [placeholder]="placeholder()"
+      [class]="
+        'ac-input border rounded w-full text-sm focus:outline-none focus:ring-1 focus:ring-primary transition-colors ' +
+        inputStyleClass()
+      "
+      [class.border-gris]="!fieldErrors()"
+      [class.border-red-400]="!!fieldErrors()"
+      [class.bg-gray-50]="disabled()"
+      (input)="onInputChange($event)"
+      (focus)="onInputFocus($event)"
+      (blur)="onInputBlur($event)"
+      (keydown)="onKeyDown($event)"
+    />
+
+    @if (currentValue() && !disabled()) {
+      <svg
+        class="ac-clear-icon"
+        role="button"
+        tabindex="0"
+        aria-label="Limpiar selección"
+        (click)="clear($event)"
+        (keydown.enter)="clear()"
+        [pIcon]="'times-circle'"
+      ></svg>
+    }
+  </div>
+
+  <ng-template #dropdownPanel>
+    <div class="ac-panel bg-white border border-gris rounded shadow-lg p-0.5 max-h-60 overflow-y-auto w-full">
+      @if (headerTpl()) {
+        <ng-container
+          [ngTemplateOutlet]="headerTpl()!"
+        ></ng-container>
+      }
+
+      @if (loaderTpl() && loading()) {
+        <ng-container [ngTemplateOutlet]="loaderTpl()!"></ng-container>
+      }
+
+      @for (
+        option of filteredOptions();
+        track getOptionValue(option);
+        let i = $index
+      ) {
+        <div
+          [id]="inputId() + '-opt-' + i"
+          role="option"
+          [attr.aria-selected]="isHighlighted(i)"
+          class="ac-option p-2 text-sm cursor-pointer flex items-center transition-colors rounded"
+          [class.ac-highlighted]="isHighlighted(i)"
+          [class.bg-primary]="isHighlighted(i)"
+          [class.text-white]="isHighlighted(i)"
+          (mouseenter)="setHovered(i)"
+          (mousedown)="$event.preventDefault()"
+          (click)="selectOption(option)"
+        >
+          @if (itemTpl()) {
+            <ng-container
+              [ngTemplateOutlet]="itemTpl()!"
+              [ngTemplateOutletContext]="{ $implicit: option, index: i, highlighted: isHighlighted(i) }"
+            ></ng-container>
+          } @else {
+            <span class="truncate">
+              @for (part of highlightMatch(getLabel(option)); track $index) {
+                @if (part.match) {
+                  <mark class="ac-mark">{{ part.text }}</mark>
+                } @else {
+                  <span>{{ part.text }}</span>
+                }
+              }
+            </span>
+          }
+        </div>
+      } @empty {
+        @if (emptyTpl()) {
+          <ng-container [ngTemplateOutlet]="emptyTpl()!"></ng-container>
+        } @else {
+          <div class="px-3 py-2 text-sm text-gray-400 italic">
+            Sin resultados
+          </div>
+        }
+      }
+
+      @if (footerTpl()) {
+        <ng-container
+          [ngTemplateOutlet]="footerTpl()!"
+        ></ng-container>
+      }
+    </div>
+  </ng-template>
+
+  @if (fieldErrors()) {
+    <span class="text-red-500 text-xs flex items-center gap-1">
+      <svg class="text-xs" [pIcon]="'exclamation-circle'"></svg>
+      {{ fieldErrors()![0].message }}
+    </span>
+  }
+</div>

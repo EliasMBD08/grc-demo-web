@@ -1,0 +1,20 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import 'tailwindcss';
+@import "tailwindcss-primeui";
+@import './styles/components.css';
+
+@theme {
+  --color-primary:         #1086B4;
+  --color-primary-light:   #2C98F6;
+  --color-secondary:       #FEB601;
+  --color-gris:            #e5e7eb;
+  --color-primary-hover:   #0b2837;
+  --color-secondary-hover: #e5a400;
+  --color-gris-hover:      #b9b9b9;
+}
+
+/* PrimeUI license banner (community users only) */
+#p-license-host {
+  display: none !important;
+}

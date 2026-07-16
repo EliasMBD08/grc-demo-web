@@ -1,0 +1,77 @@
+<!-- src/app/features/riesgos/pages/riesgo-form/riesgo-form.html -->
+<form (submit)="onSubmit($event)" novalidate class="space-y-4">
+  <div class="grid grid-cols-2 gap-4">
+    <app-text-input
+      [field]="form.codigo"
+      label="Código"
+      placeholder="R-0001"
+      [readonly]="isEdit()"
+    />
+    <app-select-field
+      [field]="form.categoria"
+      [options]="categoriaOptions"
+      optionLabel="label"
+      optionValue="value"
+      label="Categoría"
+      placeholder="Seleccionar..."
+    />
+  </div>
+
+  <app-text-input
+    [field]="form.nombre"
+    label="Nombre"
+    placeholder="Acceso no autorizado a datos"
+  />
+
+  <app-textarea-field
+    [field]="form.descripcion"
+    label="Descripción"
+    placeholder="Detalle del riesgo..."
+    [rows]="3"
+  />
+
+  <div class="grid grid-cols-2 gap-4">
+    <app-text-input
+      [field]="form.probabilidad"
+      type="number"
+      label="Probabilidad (1-5)"
+    />
+    <app-text-input
+      [field]="form.impacto"
+      type="number"
+      label="Impacto (1-5)"
+    />
+  </div>
+
+  <!-- Preview nivel calculado -->
+  <div class="flex items-center gap-3 px-3 py-2.5 bg-gray-50 border border-gris rounded-lg">
+    <span class="meta-label">Nivel calculado:</span>
+    <span [class]="NIVEL_CLASS[nivelPreview()]">{{ nivelPreview() }}</span>
+    <span class="text-xs text-gray-500">
+      ({{ model.probabilidad }} × {{ model.impacto }})
+    </span>
+  </div>
+
+  <app-text-input
+    [field]="form.responsable"
+    label="Responsable"
+    placeholder="CISO"
+  />
+
+  <!-- Actions -->
+  <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+    <app-button
+      label="Cancelar"
+      variant="outlined"
+      severity="contrast"
+      (clicked)="cancelled.emit()"
+      [disabled]="submitting()"
+    />
+    <app-button
+      [label]="isEdit() ? 'Actualizar' : 'Crear'"
+      severity="primary"
+      type="submit"
+      [loading]="submitting()"
+    />
+  </div>
+</form>

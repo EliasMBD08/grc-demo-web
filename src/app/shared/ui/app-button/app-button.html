@@ -1,0 +1,23 @@
+<button
+  [type]="type()"
+  [class]="classes"
+  [disabled]="disabled() || loading()"
+  (click)="onClick($event)"
+>
+  @if (leftSlot() === 'spinner') {
+    <svg data-p-icon="spinner" class="animate-spin"></svg>
+  } @else if (leftSlot() === 'icon') {
+    <svg [pIcon]="icon()!"></svg>
+  }
+
+  @if (label()) {
+    <span>{{ label() }}</span>
+  }
+  <ng-content />
+
+  @if (rightSlot() === 'spinner') {
+    <i data-p-icon="spinner" class="animate-spin"></i>
+  } @else if (rightSlot() === 'icon') {
+    <svg [pIcon]="icon()!"></svg>
+  }
+</button>

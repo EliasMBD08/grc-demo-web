@@ -1,0 +1,26 @@
+<div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+  @for (msg of toast.messages(); track trackById($index, msg)) {
+    <div
+      class="flex items-start gap-3 rounded-lg border-l-4 px-4 py-3 shadow-lg pointer-events-auto animate-slide-in"
+      [class]="getColors(msg.severity).bg + ' ' + getColors(msg.severity).border"
+      role="alert"
+    >
+      <svg class="text-lg mt-0.5 shrink-0"
+           [class]="getColors(msg.severity).icon"
+           [pIcon]="iconMap[msg.severity]"></svg>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold" [class]="getColors(msg.severity).text">{{ msg.summary }}</p>
+        @if (msg.detail) {
+          <p class="text-xs mt-0.5 text-gray-600">{{ msg.detail }}</p>
+        }
+      </div>
+      <button
+        class="shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+        (click)="toast.remove(msg.id)"
+        title="Cerrar"
+      >
+        <svg class="text-xs" [pIcon]="'times'"></svg>
+      </button>
+    </div>
+  }
+</div>

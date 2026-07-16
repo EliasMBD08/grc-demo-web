@@ -1,0 +1,156 @@
+<!-- src/app/features/auth/register/register.component.html -->
+<div class="min-h-screen bg-linear-to-br from-slate-900 via-primary-hover to-slate-900 flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+
+    <!-- Marca -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/20 border border-primary/30 mb-4">
+        <svg class="w-8 h-8 text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.197 5.068 1 7.5 1c1.496 0 3.756 1.15 4.5 2 .744-.85 3.004-2 4.5-2C18.932 1 23 3.197 23 7.191c0 4.105-5.37 8.863-11 14.402z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-white tracking-tight">GRC Demo</h1>
+      <p class="text-slate-400 mt-1 text-sm">Crear cuenta nueva</p>
+    </div>
+
+    <!-- Card glassmorphism -->
+    <div class="bg-white/8 backdrop-blur-xl border border-white/15 rounded-2xl p-8 shadow-2xl">
+      <h2 class="text-lg font-semibold text-white mb-6">Registro</h2>
+
+      <!-- Banner de error -->
+      @if (errorMsg()) {
+        <div
+          class="mb-5 flex items-start gap-3 p-3.5 bg-red-500/15 border border-red-400/30 rounded-xl"
+          role="alert"
+        >
+          <svg class="w-4 h-4 text-red-400 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+              clip-rule="evenodd" />
+          </svg>
+          <p class="text-red-300 text-sm">{{ errorMsg() }}</p>
+        </div>
+      }
+
+      <form (submit)="onSubmit($event)" novalidate class="space-y-4">
+
+        <!-- Campo: Nombre -->
+        <div>
+          <label for="nombre" class="block text-sm font-medium text-slate-300 mb-1.5">
+            Nombre completo
+          </label>
+          <input
+            id="nombre"
+            type="text"
+            autocomplete="name"
+            placeholder="Juan Pérez"
+            [formField]="registerForm.nombre"
+            [class]="nombreClass()"
+          />
+          @if (registerForm.nombre().touched() && registerForm.nombre().invalid()) {
+            @for (error of registerForm.nombre().errors(); track error) {
+              <p class="mt-1.5 text-xs text-red-400" role="alert">{{ error.message }}</p>
+            }
+          }
+        </div>
+
+        <!-- Campo: Correo -->
+        <div>
+          <label for="email" class="block text-sm font-medium text-slate-300 mb-1.5">
+            Correo electrónico
+          </label>
+          <input
+            id="email"
+            type="email"
+            autocomplete="email"
+            placeholder="nombre@empresa.com"
+            [formField]="registerForm.email"
+            [class]="emailClass()"
+          />
+          @if (registerForm.email().touched() && registerForm.email().invalid()) {
+            @for (error of registerForm.email().errors(); track error) {
+              <p class="mt-1.5 text-xs text-red-400" role="alert">{{ error.message }}</p>
+            }
+          }
+        </div>
+
+        <!-- Campo: Contraseña -->
+        <div>
+          <label for="password" class="block text-sm font-medium text-slate-300 mb-1.5">
+            Contraseña
+          </label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [formField]="registerForm.password"
+            [class]="passwordClass()"
+          />
+          @if (registerForm.password().touched() && registerForm.password().invalid()) {
+            @for (error of registerForm.password().errors(); track error) {
+              <p class="mt-1.5 text-xs text-red-400" role="alert">{{ error.message }}</p>
+            }
+          } @else {
+            <p class="mt-1.5 text-xs text-slate-500">Mínimo 8 caracteres.</p>
+          }
+        </div>
+
+        <!-- Campo: Confirmar contraseña -->
+        <div>
+          <label for="confirmPassword" class="block text-sm font-medium text-slate-300 mb-1.5">
+            Confirmar contraseña
+          </label>
+          <input
+            id="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [formField]="registerForm.confirmPassword"
+            [class]="confirmClass()"
+          />
+          @if (registerForm.confirmPassword().touched() && !passwordsMatch()) {
+            <p class="mt-1.5 text-xs text-red-400" role="alert">Las contraseñas no coinciden.</p>
+          }
+        </div>
+
+        <!-- Botón submit -->
+        <button
+          type="submit"
+          [disabled]="submitting() || !canSubmit()"
+          class="w-full mt-2 py-2.5 px-4 bg-primary hover:bg-primary-light disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-transparent"
+        >
+          @if (submitting()) {
+            <span class="inline-flex items-center justify-center gap-2">
+              <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Creando cuenta...
+            </span>
+          } @else {
+            Crear cuenta
+          }
+        </button>
+
+      </form>
+
+      <!-- Footer: ¿ya tienes cuenta? -->
+      <div class="mt-6 pt-5 border-t border-white/10 text-center">
+        <p class="text-xs text-slate-400">
+          ¿Ya tienes cuenta?
+          <a routerLink="/login" class="text-primary-light hover:text-white font-medium transition-colors">
+            Inicia sesión
+          </a>
+        </p>
+      </div>
+
+    </div>
+
+    <p class="text-center text-slate-600 text-xs mt-6">
+      GRC Demo &copy; {{ year }}
+    </p>
+
+  </div>
+</div>

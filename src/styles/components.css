@@ -1,0 +1,551 @@
+@layer components {
+
+  /* ================================================================
+     FORM FIELDS — patrón base de todos los componentes de Caso 1
+     ================================================================ */
+
+  .field-wrapper {
+    @apply flex flex-col gap-1 w-full;
+  }
+
+  .field-label {
+    @apply text-sm font-semibold text-primary flex items-center gap-1;
+  }
+
+  /* Input / textarea / select nativos */
+  .field-control {
+    @apply border border-gris rounded px-3 py-1.5 text-sm
+           focus:outline-none focus:ring-1 focus:ring-primary
+           transition-colors w-full;
+  }
+
+  .field-control:disabled {
+    @apply bg-gray-50 cursor-not-allowed opacity-60;
+  }
+
+  .field-control.is-error {
+    @apply border-red-400;
+  }
+
+  /* Trigger button de selects custom (SelectField, MultiSelectField) */
+  .field-trigger {
+    @apply flex items-center justify-between border border-gris rounded px-3 py-1.5
+           text-sm cursor-pointer select-none transition-colors
+           focus:outline-none focus:ring-1 focus:ring-primary w-full;
+  }
+
+  .field-trigger.is-error    { @apply border-red-400; }
+  .field-trigger.is-disabled { @apply bg-gray-50 cursor-not-allowed opacity-60; }
+
+  /* Mensaje de error bajo el control */
+  .field-error-msg {
+    @apply text-red-500 text-xs flex items-center gap-1;
+  }
+
+  /* ================================================================
+     DROPDOWN PANEL — CDK Overlay (SelectField, DateFilter, etc.)
+     ================================================================ */
+
+  .dropdown-panel {
+    @apply bg-white border border-gris rounded shadow-lg max-h-60 overflow-y-auto space-y-0.5 p-0.5 min-w-full;
+  }
+
+  .dropdown-header {
+    @apply font-medium px-3 py-2 border-b border-gris text-xs text-gray-500 uppercase tracking-wide;
+  }
+
+  .dropdown-footer {
+    @apply border-t border-gris mt-1 pt-1;
+  }
+
+  .dropdown-item {
+    @apply px-3 py-2 text-sm cursor-pointer hover:bg-primary hover:text-white
+           transition-colors flex items-center rounded-sm;
+  }
+
+  .dropdown-item.is-selected {
+    @apply bg-primary text-white;
+  }
+
+  .dropdown-empty {
+    @apply px-3 py-2 text-sm text-gray-400 italic;
+  }
+
+  /* ================================================================
+     CHIPS — MultiSelectField, filtros activos
+     ================================================================ */
+
+  .chip {
+    @apply inline-flex items-center gap-1 bg-primary text-white text-xs rounded px-2 py-0.5;
+  }
+
+  .chip-sm {
+    @apply bg-gray-800 text-white text-xs rounded-full px-2 py-0.5;
+  }
+
+  .chip-outlined {
+    @apply bg-gray-100 text-gray-500 border border-transparent text-xs rounded-full
+           px-2 py-0.5 hover:bg-gray-200 transition-colors;
+  }
+
+  .chip-outlined.is-active {
+    @apply bg-gray-800 text-white border-gray-800;
+  }
+
+  /* ================================================================
+     CHECKBOX — CheckboxField
+     ================================================================ */
+
+  .checkbox-box {
+    @apply w-5 h-5 border-2 border-gris rounded flex items-center justify-center
+           cursor-pointer transition-colors shrink-0;
+  }
+
+  .checkbox-box.is-checked {
+    @apply bg-primary border-primary;
+  }
+
+  .checkbox-box.is-disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  /* ================================================================
+     RADIO — RadioGroupField
+     ================================================================ */
+
+  .radio-dot {
+    @apply w-4 h-4 rounded-full border-2 border-gris flex items-center
+           justify-center transition-colors shrink-0;
+  }
+
+  .radio-dot.is-checked {
+    @apply border-primary;
+  }
+
+  /* ================================================================
+     BUTTONS — AppButton
+     ================================================================ */
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium transition-all
+           focus:outline-none focus:ring-2 focus:ring-offset-1
+           cursor-pointer select-none;
+  }
+
+  /* Sizes */
+  .btn-sm { @apply px-2 py-1 text-xs rounded; }
+  .btn-md { @apply px-3 py-1.5 text-sm rounded-md; }
+  .btn-lg { @apply px-4 py-2 text-base rounded-lg; }
+
+  /* Filled */
+  .btn-primary   { @apply bg-primary text-white hover:bg-primary-hover focus:ring-primary; }
+  .btn-secondary { @apply bg-secondary text-white hover:bg-secondary-hover focus:ring-secondary; }
+  .btn-success   { @apply bg-green-600 text-white hover:bg-green-700 focus:ring-green-500; }
+  .btn-danger    { @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500; }
+  .btn-warning   { @apply bg-amber-500 text-white hover:bg-amber-600 focus:ring-amber-400; }
+  .btn-info      { @apply bg-sky-500 text-white hover:bg-sky-600 focus:ring-sky-400; }
+  .btn-contrast  { @apply bg-gray-900 text-white hover:bg-gray-800 focus:ring-gray-700; }
+
+  /* Outlined */
+  .btn-outlined-primary {
+    @apply border border-primary text-primary hover:bg-primary hover:text-white focus:ring-primary;
+  }
+  .btn-outlined-secondary {
+    @apply border border-secondary text-secondary hover:bg-secondary hover:text-white focus:ring-secondary;
+  }
+  .btn-outlined-danger {
+    @apply border border-red-600 text-red-600 hover:bg-red-600 hover:text-white focus:ring-red-500;
+  }
+  .btn-outlined-gray {
+    @apply border border-gray-200 text-gray-500 hover:bg-gray-50 focus:ring-gray-300;
+  }
+
+  /* Text */
+  .btn-text-primary   { @apply text-primary hover:bg-primary/10 focus:ring-primary; }
+  .btn-text-secondary { @apply text-secondary hover:bg-secondary/10 focus:ring-secondary; }
+  .btn-text-danger    { @apply text-red-600 hover:bg-red-50 focus:ring-red-500; }
+  .btn-text-gray      { @apply text-gray-500 hover:bg-gray-100 focus:ring-gray-300; }
+
+  /* States */
+  .btn:disabled,
+  .btn.is-loading,
+  .btn.is-disabled {
+    @apply opacity-60 cursor-not-allowed;
+  }
+
+  /* ================================================================
+     CARDS — AppCard
+     ================================================================ */
+
+  .card {
+    @apply bg-white rounded-lg border border-gris shadow-sm overflow-hidden;
+  }
+
+  .card.is-hoverable {
+    @apply hover:shadow-md transition-shadow cursor-pointer;
+  }
+
+  .card-header {
+    @apply px-4 py-3 border-b border-gris;
+  }
+
+  .card-title {
+    @apply text-sm font-semibold text-primary;
+  }
+
+  .card-subtitle {
+    @apply text-xs text-gray-500 mt-0.5;
+  }
+
+  .card-body {
+    @apply px-4 py-3;
+  }
+
+  .card-footer {
+    @apply px-4 py-3 border-t border-gris bg-gray-50;
+  }
+
+  /* ================================================================
+     DIALOGS — AppDialog, ConfirmDialog
+     ================================================================ */
+
+  .dialog-backdrop {
+    @apply fixed inset-0 bg-black/50 z-40 flex items-center justify-center;
+  }
+
+  .dialog-panel {
+    @apply bg-white rounded-lg shadow-xl w-full mx-4 flex flex-col max-h-[90vh] z-50;
+  }
+
+  .dialog-header {
+    @apply flex items-center justify-between px-4 py-3 border-b border-gris shrink-0;
+  }
+
+  .dialog-title {
+    @apply font-semibold text-primary text-sm;
+  }
+
+  .dialog-close-btn {
+    @apply w-7 h-7 flex items-center justify-center rounded
+           hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors;
+  }
+
+  .dialog-body {
+    @apply overflow-y-auto flex-1 px-4 py-4;
+  }
+
+  .dialog-footer {
+    @apply border-t border-gris px-4 py-3 flex items-center justify-end gap-2
+           shrink-0 bg-gray-50;
+  }
+
+  /* ================================================================
+     TABLES — AppTable
+     ================================================================ */
+
+  .table-container {
+    @apply overflow-x-auto rounded border border-gris;
+  }
+
+  .table-root {
+    @apply w-full text-sm border-collapse;
+  }
+
+  .table-filter-row {
+    @apply bg-gray-50 border-b border-gris;
+  }
+
+  .table-filter-th {
+    @apply px-3 py-2 text-left font-normal;
+  }
+
+  .table-header-row {
+    @apply bg-primary/5 border-b border-gris;
+  }
+
+  .table-th {
+    @apply px-3 py-2.5 text-left text-xs font-semibold text-primary uppercase tracking-wide;
+  }
+
+  .table-th.sortable {
+    @apply cursor-pointer select-none hover:bg-primary/10;
+  }
+
+  .table-tr {
+    @apply border-b border-gris last:border-0 transition-colors;
+  }
+
+  .table-tr.is-clickable {
+    @apply hover:bg-gray-50 cursor-pointer;
+  }
+
+  .table-td {
+    @apply px-3 py-2.5 text-gray-700;
+  }
+
+  .table-empty {
+    @apply px-3 py-8 text-center text-gray-400 italic;
+  }
+
+  /* ================================================================
+     PAGINATOR — AppTable footer
+     ================================================================ */
+
+  .paginator-btn {
+    @apply px-2 py-1 rounded hover:bg-gray-100 disabled:opacity-40;
+  }
+
+  .paginator-page {
+    @apply w-7 h-7 rounded text-xs hover:bg-gray-100;
+  }
+
+  .paginator-page.is-active {
+    @apply bg-primary text-white hover:bg-primary;
+  }
+
+  /* ================================================================
+     TAGS — AppTag
+     ================================================================ */
+
+  .tag {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded;
+  }
+
+  .tag.is-pill { @apply rounded-full; }
+
+  .tag-primary   { @apply bg-primary/15 text-primary; }
+  .tag-secondary { @apply bg-secondary/15 text-secondary; }
+  .tag-success   { @apply bg-green-100 text-green-700; }
+  .tag-info      { @apply bg-sky-100 text-sky-700; }
+  .tag-warning   { @apply bg-amber-100 text-amber-700; }
+  .tag-danger    { @apply bg-red-100 text-red-700; }
+  .tag-gray      { @apply bg-gray-100 text-gray-600; }
+
+  /* ================================================================
+     BADGES — AppBadge
+     ================================================================ */
+
+  .badge {
+    @apply inline-flex items-center justify-center font-semibold rounded-full leading-none;
+  }
+
+  .badge-primary   { @apply bg-primary text-white; }
+  .badge-secondary { @apply bg-secondary text-white; }
+  .badge-success   { @apply bg-green-500 text-white; }
+  .badge-info      { @apply bg-sky-500 text-white; }
+  .badge-warning   { @apply bg-amber-500 text-white; }
+  .badge-danger    { @apply bg-red-500 text-white; }
+  .badge-contrast  { @apply bg-gray-800 text-white; }
+
+  .badge-sm { @apply text-[10px] min-w-[16px] h-4 px-1; }
+  .badge-md { @apply text-xs min-w-[20px] h-5 px-1.5; }
+  .badge-lg { @apply text-sm min-w-[24px] h-6 px-2; }
+  .badge-dot { @apply w-2 h-2 p-0 min-w-0; }
+
+  /* ================================================================
+     STATUS PILL — pastilla de estado (como en caso-header)
+     ================================================================ */
+
+  .status-pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+
+  /* ================================================================
+     MESSAGES INLINE — AppMessage
+     ================================================================ */
+
+  .msg {
+    @apply flex items-start gap-2 rounded-md border px-3 py-2 text-sm;
+  }
+
+  .msg-success { @apply bg-green-50 border-green-300 text-green-800; }
+  .msg-info    { @apply bg-sky-50   border-sky-300   text-sky-800; }
+  .msg-warning { @apply bg-amber-50 border-amber-300 text-amber-800; }
+  .msg-error   { @apply bg-red-50   border-red-300   text-red-800; }
+
+  /* ================================================================
+     TOAST — notificaciones flotantes
+     ================================================================ */
+
+  .toast-item {
+    @apply flex items-start gap-3 rounded-lg border-l-4 px-4 py-3 shadow-lg pointer-events-auto;
+  }
+
+  .toast-success { @apply bg-green-50 border-green-400; }
+  .toast-info    { @apply bg-sky-50   border-sky-400; }
+  .toast-warning { @apply bg-amber-50 border-amber-400; }
+  .toast-error   { @apply bg-red-50   border-red-400; }
+
+  /* ================================================================
+     SKELETON — AppSkeleton / loading placeholders
+     ================================================================ */
+
+  .skeleton {
+    @apply animate-pulse bg-gray-200 rounded;
+  }
+
+  .skeleton-circle {
+    @apply animate-pulse bg-gray-200 rounded-full;
+  }
+
+  /* ================================================================
+     AVATAR — AppAvatar
+     ================================================================ */
+
+  .avatar {
+    @apply inline-flex items-center justify-center overflow-hidden shrink-0
+           font-medium select-none;
+  }
+
+  .avatar-circle { @apply rounded-full; }
+  .avatar-square { @apply rounded-md; }
+
+  .avatar-xs { @apply w-6  h-6  text-[10px]; }
+  .avatar-sm { @apply w-8  h-8  text-xs; }
+  .avatar-md { @apply w-10 h-10 text-sm; }
+  .avatar-lg { @apply w-14 h-14 text-base; }
+  .avatar-xl { @apply w-20 h-20 text-xl; }
+
+  .avatar-primary   { @apply bg-primary/20 text-primary; }
+  .avatar-secondary { @apply bg-secondary/20 text-secondary; }
+  .avatar-success   { @apply bg-green-100 text-green-700; }
+  .avatar-info      { @apply bg-sky-100 text-sky-700; }
+  .avatar-warning   { @apply bg-amber-100 text-amber-700; }
+  .avatar-danger    { @apply bg-red-100 text-red-700; }
+  .avatar-gray      { @apply bg-gray-100 text-gray-600; }
+
+  /* ================================================================
+     SIDEBAR LIST ITEM — caso-sidebar y similares
+     ================================================================ */
+
+  .sidebar-item {
+    @apply w-full text-left px-3 py-2.5 rounded mb-0.5 border-l-2
+           border-transparent transition-colors hover:bg-gray-50;
+  }
+
+  .sidebar-item.is-active {
+    @apply bg-blue-50;
+  }
+
+  /* ================================================================
+     META LABEL + VALUE — pares dato/valor en cabeceras y fichas
+     ================================================================ */
+
+  .meta-label {
+    @apply text-[10px] uppercase tracking-wider text-gray-400;
+  }
+
+  .meta-value {
+    @apply text-sm font-medium text-gray-700;
+  }
+
+  /* ================================================================
+     SEARCH INPUT — buscador con ícono a la izquierda
+     ================================================================ */
+
+  .search-wrapper {
+    @apply relative;
+  }
+
+  .search-input {
+    @apply w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded
+           bg-gray-50 focus:outline-none focus:border-primary focus:bg-white
+           transition-colors;
+  }
+
+  .search-icon {
+    @apply absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none;
+  }
+
+  .search-clear-btn {
+    @apply absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400
+           hover:text-gray-600 transition-colors;
+  }
+
+  /* ================================================================
+     TABLE FILTER — filtros de columna en AppTable
+     ================================================================ */
+
+  .filter-control {
+    @apply w-full border border-gris rounded px-2 py-1 text-xs
+           focus:outline-none focus:border-primary;
+  }
+
+  /* ================================================================
+     SECTION TITLE — títulos de sección en vistas
+     ================================================================ */
+
+  .section-title {
+    @apply text-sm font-semibold text-gray-800;
+  }
+
+  .section-subtitle {
+    @apply text-xs text-gray-400;
+  }
+
+  /* ================================================================
+     SELECT FIELD — SelectField con búsqueda interna + clearable
+     ================================================================ */
+
+  .field-clear {
+    @apply inline-flex items-center justify-center bg-transparent border-0 p-0
+           ml-2 text-gray-400 cursor-pointer shrink-0
+           hover:text-gray-600 transition-colors;
+  }
+
+  .select-field-panel {
+    @apply bg-white border border-gris rounded shadow-lg
+           min-w-55 max-w-75 max-h-80 overflow-y-auto;
+  }
+
+  .select-field-panel__header {
+    @apply flex flex-col gap-1.5 p-2 border-b border-gris
+           sticky top-0 bg-white z-10;
+  }
+
+  .select-field-panel__search {
+    @apply flex items-center gap-1.5 px-2 py-1.5
+           bg-gray-50 border border-gris rounded
+           focus-within:border-primary focus-within:bg-white
+           transition-colors;
+  }
+
+  .select-field-panel__search-input {
+    @apply flex-1 bg-transparent border-0 outline-none text-sm text-gray-800
+           min-w-0 p-0 placeholder:text-gray-400;
+  }
+
+  .select-field-panel__search-clear {
+    @apply inline-flex items-center justify-center bg-transparent border-0 p-0
+           text-gray-400 cursor-pointer shrink-0
+           hover:text-gray-600 transition-colors;
+  }
+
+  .dropdown-item.is-focused {
+    @apply bg-primary/10 text-primary;
+  }
+
+}
+
+/* ================================================================
+   ANIMATIONS — fuera de @layer para disponibilidad global
+   ================================================================ */
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fade-in-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-in       { animation: slide-in-right 0.2s ease-out; }
+.animate-fade-in-down   { animation: fade-in-down 0.15s ease-out; }
+.animate-fade-in-up     { animation: fade-in-up 0.15s ease-out; }

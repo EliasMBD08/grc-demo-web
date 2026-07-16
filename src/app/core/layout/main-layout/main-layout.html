@@ -1,0 +1,12 @@
+<div class="flex h-screen overflow-hidden">
+  <app-sidebar />
+
+  <div class="flex flex-col flex-1 overflow-hidden">
+    <app-header />
+    <main class="flex-1 overflow-auto bg-gris">
+      <div class="p-4 h-full w-full">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

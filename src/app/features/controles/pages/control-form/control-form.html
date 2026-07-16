@@ -1,0 +1,93 @@
+<!-- src/app/features/controles/pages/control-form/control-form.html -->
+<form (submit)="onSubmit($event)" novalidate class="space-y-4">
+  <div class="grid grid-cols-2 gap-4">
+    <app-text-input
+      [field]="form.codigo"
+      label="Código"
+      placeholder="C-0001"
+      [readonly]="isEdit()"
+    />
+    <app-select-field
+      [field]="form.efectividad"
+      [options]="efectividades"
+      optionLabel="label"
+      optionValue="value"
+      label="Efectividad"
+      placeholder="Seleccionar..."
+    />
+  </div>
+
+  <app-text-input
+    [field]="form.nombre"
+    label="Nombre"
+    placeholder="WAF en capa perimetral"
+  />
+
+  <app-textarea-field
+    [field]="form.descripcion"
+    label="Descripción"
+    placeholder="Detalle del control..."
+    [rows]="3"
+  />
+
+  <div class="grid grid-cols-3 gap-4">
+    <app-select-field
+      [field]="form.tipo"
+      [options]="tipos"
+      optionLabel="label"
+      optionValue="value"
+      label="Tipo"
+      placeholder="Tipo"
+    />
+    <app-select-field
+      [field]="form.naturaleza"
+      [options]="naturalezas"
+      optionLabel="label"
+      optionValue="value"
+      label="Naturaleza"
+      placeholder="Naturaleza"
+    />
+    <app-select-field
+      [field]="form.frecuencia"
+      [options]="frecuencias"
+      optionLabel="label"
+      optionValue="value"
+      label="Frecuencia"
+      placeholder="Frecuencia"
+    />
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <app-text-input
+      [field]="form.responsable"
+      label="Responsable"
+      placeholder="DevSecOps"
+    />
+    <app-select-field
+      [field]="form.riesgo_id"
+      [options]="riesgosOptions()"
+      optionLabel="label"
+      optionValue="value"
+      label="Riesgo vinculado"
+      placeholder="Sin riesgo (opcional)"
+      [searchable]="true"
+      [clearable]="true"
+    />
+  </div>
+
+  <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+    <app-button
+      label="Cancelar"
+      variant="outlined"
+      severity="contrast"
+      (clicked)="cancelled.emit()"
+      [disabled]="submitting()"
+    />
+    <app-button
+      [label]="isEdit() ? 'Actualizar' : 'Crear'"
+      severity="primary"
+      type="submit"
+      [loading]="submitting()"
+    />
+  </div>
+</form>

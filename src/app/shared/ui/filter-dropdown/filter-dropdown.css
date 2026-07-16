@@ -1,0 +1,231 @@
+@keyframes filter-dropdown-fade-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-down {
+  animation: filter-dropdown-fade-in-down 120ms ease-out;
+}
+
+.filter-wrapper {
+  display: inline-flex;
+}
+.filter-wrapper.is-block {
+  display: flex;
+  width: 100%;
+}
+.filter-wrapper.is-block .filter-trigger {
+  width: 100%;
+}
+
+.filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  border-radius: 6px;
+  color: #6b7280;
+  transition: border-color 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  cursor: pointer;
+  font-weight: 500;
+  min-width: 0;
+}
+.filter-trigger:hover:not(:disabled) {
+  border-color: #d1d5db;
+  background: #f9fafb;
+}
+.filter-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.filter-trigger:focus-visible {
+  outline: 2px solid #1086B4;
+  outline-offset: 1px;
+}
+.filter-trigger.is-active {
+  border-color: #1086B4;
+  color: #1086B4;
+  background: #f0f9fc;
+}
+.filter-trigger.is-open {
+  border-color: #1086B4;
+}
+
+.filter-trigger--sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  min-height: 28px;
+}
+.filter-trigger--md {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  min-height: 38px;
+}
+
+.filter-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.filter-dot-placeholder {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+.filter-panel {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  min-width: 220px;
+  max-width: 300px;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 1;
+}
+
+.filter-panel__header-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 0.25rem;
+}
+
+.filter-panel__search {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.5rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  transition: border-color 100ms, background 100ms;
+}
+.filter-panel__search:focus-within {
+  border-color: #1086B4;
+  background: #ffffff;
+}
+
+.filter-panel__search-input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.8125rem;
+  color: #1f2937;
+  min-width: 0;
+  padding: 0;
+}
+.filter-panel__search-input::placeholder {
+  color: #9ca3af;
+}
+
+.filter-panel__search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+.filter-panel__search-clear:hover {
+  color: #6b7280;
+}
+
+.filter-panel__items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.25rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.filter-panel__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  color: #374151;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background 100ms;
+  width: 100%;
+  text-align: left;
+}
+.filter-panel__item:hover:not(:disabled),
+.filter-panel__item.is-focused {
+  background: #f3f4f6;
+}
+.filter-panel__item.is-selected {
+  background: #f0f9fc;
+  color: #1086B4;
+  font-weight: 500;
+}
+.filter-panel__item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.filter-panel__empty {
+  padding: 0.75rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.filter-panel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  margin-top: auto;
+  padding: 0.4375rem;
+  border-top: 1px solid #f3f4f6;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  color: #6b7280;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 100ms, color 100ms;
+}
+.filter-panel__footer:hover {
+  background: #f9fafb;
+  color: #1086B4;
+}

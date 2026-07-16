@@ -1,0 +1,310 @@
+<div class="field-wrapper">
+
+  @if (label()) {
+    <label class="field-label">
+      {{ label() }}
+      @if (tooltip()) {
+        <svg class="text-xs text-gray-400 cursor-help"
+             [appTooltip]="tooltip()!"
+             [tooltipPosition]="tooltipPosition()"
+             [pIcon]="'info-circle'"></svg>
+      }
+    </label>
+  }
+
+  <!-- Trigger -->
+  <div
+    #trigger
+    role="combobox"
+    tabindex="0"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-disabled]="disabled()"
+    (click)="toggle()"
+    (keydown.enter)="toggle()"
+    (keydown.space)="toggle(); $event.preventDefault()"
+    class="field-trigger"
+    [class.is-error]="!!fieldErrors()"
+    [class.is-disabled]="disabled()"
+  >
+    <div class="flex items-center gap-2 flex-1 min-w-0">
+      <svg class="text-gray-400 text-sm shrink-0" [pIcon]="'calendar'"></svg>
+      @if (displayValue()) {
+        <span class="text-sm truncate font-medium">{{ displayValue() }}</span>
+      } @else {
+        <span class="text-gray-400 text-sm">{{ placeholder() }}</span>
+      }
+    </div>
+    @if (displayValue()) {
+      <button
+        class="text-gray-300 hover:text-gray-500 ml-1 transition-colors"
+        (click)="clear(); $event.stopPropagation()"
+        tabindex="-1"
+        title="Limpiar"
+      >
+        <svg class="text-xs" [pIcon]="'times'"></svg>
+      </button>
+    }
+  </div>
+
+  @if (fieldErrors()) {
+    <span class="field-error-msg">
+      <svg class="text-xs" [pIcon]="'exclamation-circle'"></svg>
+      {{ fieldErrors()![0].message }}
+    </span>
+  }
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     CALENDAR PANEL — portaled via CDK Overlay
+     ═══════════════════════════════════════════════ -->
+<ng-template #calPanel>
+  <div
+    class="bg-white border border-gris rounded-xl shadow-xl overflow-hidden animate-fade-in-down"
+    style="width: 280px"
+    (keydown.escape)="close()"
+    tabindex="-1"
+  >
+
+    <!-- ── DAY VIEW ─────────────────────────────── -->
+    @if (viewMode() === 'day') {
+
+      <!-- Navegación mes -->
+      <div class="flex items-center justify-between px-3 py-2.5 border-b border-gris">
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+          (click)="prevMonth()"
+          title="Mes anterior"
+        >
+          <svg class="text-xs" [pIcon]="'chevron-left'"></svg>
+        </button>
+
+        <div class="flex items-center gap-0.5">
+          <button
+            class="text-sm font-semibold text-primary hover:bg-primary/10 px-2 py-0.5 rounded transition-colors"
+            (click)="viewMode.set('month')"
+          >{{ MONTHS[viewMonth()] }}</button>
+          <button
+            class="text-sm font-semibold text-primary hover:bg-primary/10 px-1.5 py-0.5 rounded transition-colors"
+            (click)="viewMode.set('year')"
+          >{{ viewYear() }}</button>
+        </div>
+
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+          (click)="nextMonth()"
+          title="Mes siguiente"
+        >
+          <svg class="text-xs" [pIcon]="'chevron-right'"></svg>
+        </button>
+      </div>
+
+      <!-- Cabecera días de semana -->
+      <div class="grid grid-cols-7 px-2 pt-2">
+        @for (d of DAYS; track d) {
+          <div class="text-center text-[10px] font-semibold text-gray-400 py-1">{{ d }}</div>
+        }
+      </div>
+
+      <!-- Grid de días (6 semanas × 7 días) -->
+      <div class="px-2 pb-2">
+        @for (week of calWeeks(); track $index) {
+          <div class="grid grid-cols-7">
+            @for (cell of week; track cell.date.getTime()) {
+              <button
+                (click)="selectDay(cell)"
+                class="relative h-8 w-full flex items-center justify-center rounded text-xs transition-colors"
+                [class.text-gray-300]="!cell.curr"
+                [class.hover:bg-gray-100]="!isSelDay(cell)"
+                [class.text-gray-700]="cell.curr && !isSelDay(cell)"
+                [class.bg-primary]="isSelDay(cell)"
+                [class.text-white]="isSelDay(cell)"
+                [class.font-semibold]="isSelDay(cell)"
+                [class.hover:text-primary]="!isSelDay(cell) && cell.curr"
+                [class.ring-1]="isToday(cell) && !isSelDay(cell)"
+                [class.ring-primary]="isToday(cell) && !isSelDay(cell)"
+                [class.ring-inset]="isToday(cell) && !isSelDay(cell)"
+              >
+                {{ cell.day }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+
+    <!-- ── MONTH VIEW ────────────────────────────── -->
+    @if (viewMode() === 'month') {
+
+      <div class="flex items-center justify-between px-3 py-2.5 border-b border-gris">
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+          (click)="prevYear()"
+        ><svg class="text-xs" [pIcon]="'chevron-left'"></svg></button>
+
+        <button
+          class="text-sm font-semibold text-primary hover:bg-primary/10 px-2 py-0.5 rounded transition-colors"
+          (click)="viewMode.set('year')"
+        >{{ viewYear() }}</button>
+
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+          (click)="nextYear()"
+        ><svg class="text-xs" [pIcon]="'chevron-right'"></svg></button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 p-3">
+        @for (m of [0,1,2,3,4,5,6,7,8,9,10,11]; track m) {
+          <button
+            (click)="selectMonth(m)"
+            class="py-2 text-xs rounded-lg transition-colors"
+            [class.bg-primary]="isSelMonth(m)"
+            [class.text-white]="isSelMonth(m)"
+            [class.font-semibold]="isSelMonth(m)"
+            [class.text-primary]="isCurrentMonth(m) && !isSelMonth(m)"
+            [class.font-medium]="isCurrentMonth(m) && !isSelMonth(m)"
+            [class.text-gray-700]="!isSelMonth(m) && !isCurrentMonth(m)"
+            [class.hover:bg-primary/10]="!isSelMonth(m)"
+            [class.hover:text-primary]="!isSelMonth(m)"
+          >{{ MONTHS_SHORT[m] }}</button>
+        }
+      </div>
+    }
+
+
+    <!-- ── YEAR VIEW ─────────────────────────────── -->
+    @if (viewMode() === 'year') {
+
+      <div class="flex items-center justify-between px-3 py-2.5 border-b border-gris">
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+          (click)="prevDecade()"
+        ><svg class="text-xs" [pIcon]="'chevron-left'"></svg></button>
+
+        <span class="text-xs font-semibold text-gray-500">
+          {{ yearRange()[1] }} — {{ yearRange()[yearRange().length - 2] }}
+        </span>
+
+        <button
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+          (click)="nextDecade()"
+        ><svg class="text-xs" [pIcon]="'chevron-right'"></svg></button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 p-3">
+        @for (y of yearRange(); track y; let i = $index) {
+          <button
+            (click)="selectYear(y)"
+            class="py-2 text-xs rounded-lg transition-colors"
+            [class.opacity-30]="i === 0 || i === yearRange().length - 1"
+            [class.bg-primary]="isSelYear(y)"
+            [class.text-white]="isSelYear(y)"
+            [class.font-semibold]="isSelYear(y)"
+            [class.text-primary]="isCurrentYear(y) && !isSelYear(y)"
+            [class.font-medium]="isCurrentYear(y) && !isSelYear(y)"
+            [class.text-gray-700]="!isSelYear(y) && !isCurrentYear(y)"
+            [class.hover:bg-primary/10]="!isSelYear(y)"
+            [class.hover:text-primary]="!isSelYear(y)"
+          >{{ y }}</button>
+        }
+      </div>
+    }
+
+
+    <!-- ── TIME PICKER ───────────────────────────── -->
+    @if (showTime()) {
+      <div class="border-t border-gris px-4 py-3">
+        <div class="flex items-center justify-center gap-3">
+
+          <!-- Horas -->
+          <div
+            class="flex flex-col items-center gap-0.5"
+            (wheel)="addHour($event.deltaY < 0 ? 1 : -1); $event.preventDefault()"
+          >
+            <button
+              class="w-8 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 transition-colors"
+              (click)="addHour(1)"
+            >          <svg class="text-xs" [pIcon]="'chevron-up'"></svg></button>
+
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              [value]="pad(selHour())"
+              (change)="onHourType($event)"
+              (focus)="$any($event.target).select()"
+              class="w-12 h-10 text-center text-base font-mono font-bold border border-gris rounded-lg
+                     focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+            />
+
+            <button
+              class="w-8 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 transition-colors"
+              (click)="addHour(-1)"
+            >          <svg class="text-xs" [pIcon]="'chevron-down'"></svg></button>
+          </div>
+
+          <span class="text-2xl font-bold text-gray-300 mb-0.5">:</span>
+
+          <!-- Minutos -->
+          <div
+            class="flex flex-col items-center gap-0.5"
+            (wheel)="addMin($event.deltaY < 0 ? 1 : -1); $event.preventDefault()"
+          >
+            <button
+              class="w-8 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 transition-colors"
+              (click)="addMin(1)"
+            >          <svg class="text-xs" [pIcon]="'chevron-up'"></svg></button>
+
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              [value]="pad(selMin())"
+              (change)="onMinType($event)"
+              (focus)="$any($event.target).select()"
+              class="w-12 h-10 text-center text-base font-mono font-bold border border-gris rounded-lg
+                     focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+            />
+
+            <button
+              class="w-8 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 transition-colors"
+              (click)="addMin(-1)"
+            >          <svg class="text-xs" [pIcon]="'chevron-down'"></svg></button>
+          </div>
+
+        </div>
+      </div>
+    }
+
+
+    <!-- ── FOOTER ─────────────────────────────────── -->
+    <div class="border-t border-gris px-3 py-2 flex items-center justify-between bg-gray-50">
+
+      <button
+        class="text-xs text-gray-500 hover:text-primary hover:bg-primary/10 px-2 py-1 rounded transition-colors flex items-center gap-1"
+        (click)="setNow()"
+      >
+        <svg class="text-xs" [pIcon]="'clock'"></svg>
+        Ahora
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          class="text-xs text-gray-400 hover:text-gray-600 hover:bg-gray-100 px-2 py-1 rounded transition-colors"
+          (click)="clear()"
+        >Limpiar</button>
+
+        @if (showTime()) {
+          <button
+            class="text-xs bg-primary text-white hover:bg-primary-hover px-3 py-1 rounded-md transition-colors font-medium"
+            (click)="accept()"
+          >Aceptar</button>
+        }
+      </div>
+
+    </div>
+
+  </div>
+</ng-template>

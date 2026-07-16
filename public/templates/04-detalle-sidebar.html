@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAS-0024 · Consejería</title>
+<style>
+  :root {
+    --primary: #0F766E;
+    --primary-light: #14B8A6;
+    --primary-bg: #F0FDFA;
+    --bg: #FAF9F7;
+    --surface: #FFFFFF;
+    --border: #E7E5E4;
+    --border-strong: #D6D3D1;
+    --text: #1C1917;
+    --text-2: #57534E;
+    --text-3: #A8A29E;
+    --status-active: #16A34A; --status-active-bg: #DCFCE7;
+    --status-paused: #D97706;  --status-paused-bg: #FEF3C7;
+    --status-closed: #6B7280;  --status-closed-bg: #F3F4F6;
+    --status-urgent: #DC2626;  --status-urgent-bg: #FEE2E2;
+    --role-consejero: #2563EB;  --role-consejero-bg: #DBEAFE;
+    --role-aconsejado: #0D9488; --role-aconsejado-bg: #CCFBF1;
+    --role-apoyo: #9333EA;      --role-apoyo-bg: #F3E8FF;
+    --role-supervisor: #EA580C; --role-supervisor-bg: #FFEDD5;
+    --radius-sm: 6px; --radius: 10px; --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px rgba(28,25,23,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ===== Sidebar global (más pequeño, solo íconos + secciones) ===== */
+  .nav-rail {
+    width: 60px; background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 0; gap: 4px;
+  }
+  .rail-brand {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; margin-bottom: 16px;
+  }
+  .rail-item {
+    width: 40px; height: 40px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-3); cursor: pointer; position: relative;
+    transition: all 0.15s;
+  }
+  .rail-item:hover { background: var(--bg); color: var(--text-2); }
+  .rail-item.active { background: var(--primary-bg); color: var(--primary); }
+  .rail-item.active::before {
+    content: ''; position: absolute; left: -1px; top: 8px; bottom: 8px;
+    width: 2px; background: var(--primary); border-radius: 0 2px 2px 0;
+  }
+  .rail-item svg { width: 18px; height: 18px; }
+  .rail-spacer { flex: 1; }
+  .rail-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #14B8A6, #0F766E);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ===== Sidebar de casos (la idea del usuario) ===== */
+  .cases-sidebar {
+    width: 300px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    min-height: 100vh;
+  }
+  .cases-header {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cases-header-top {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+  }
+  .cases-title { font-size: 14px; font-weight: 600; }
+  .cases-search { position: relative; }
+  .cases-search input {
+    width: 100%; padding: 7px 10px 7px 30px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg); font-size: 12px; font-family: inherit; color: var(--text);
+  }
+  .cases-search input:focus { outline: none; background: var(--surface); border-color: var(--primary); }
+  .cases-search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+
+  .cases-filter {
+    display: flex; gap: 4px; margin-top: 8px;
+  }
+  .filter-chip {
+    padding: 3px 8px; border-radius: 10px;
+    font-size: 11px; background: var(--bg); color: var(--text-2);
+    cursor: pointer; border: 1px solid transparent;
+  }
+  .filter-chip.active { background: var(--text); color: white; }
+
+  .cases-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+  .case-item {
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    cursor: pointer; margin-bottom: 2px; border-left: 3px solid transparent;
+    transition: background 0.1s;
+  }
+  .case-item:hover { background: var(--bg); }
+  .case-item.active {
+    background: var(--primary-bg);
+    border-left-color: var(--primary);
+  }
+  .case-item-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 4px;
+  }
+  .case-item-title {
+    font-size: 13px; font-weight: 500; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+  }
+  .case-item.active .case-item-title { color: var(--primary); }
+  .case-item-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-3);
+  }
+  .case-item-people {
+    display: flex; align-items: center;
+  }
+  .case-item-people .mini-avatar {
+    width: 16px; height: 16px; border-radius: 50%;
+    margin-left: -4px; border: 1.5px solid var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 8px; font-weight: 600;
+  }
+  .case-item-people .mini-avatar:first-child { margin-left: 0; }
+  .case-item-people-more { font-size: 10px; color: var(--text-3); margin-left: 4px; }
+
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .status-dot.active { background: var(--status-active); }
+  .status-dot.paused { background: var(--status-paused); }
+  .status-dot.closed { background: var(--status-closed); }
+  .status-dot.urgent { background: var(--status-urgent); box-shadow: 0 0 0 3px var(--status-urgent-bg); }
+
+  .unread-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--primary);
+  }
+
+  /* ===== Main content ===== */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    height: 60px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+  }
+  .breadcrumb { font-size: 13px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+  .breadcrumb strong { color: var(--text); font-weight: 500; }
+  .topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: #0D5F58; }
+  .btn-ghost { background: transparent; color: var(--text-2); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+  .btn-icon {
+    width: 32px; height: 32px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-2); cursor: pointer;
+  }
+  .btn-icon:hover { background: var(--bg); color: var(--text); }
+
+  /* ===== Detalle header ===== */
+  .detail-scroll { flex: 1; overflow-y: auto; }
+  .case-detail { padding: 24px 28px; max-width: 1100px; }
+
+  .case-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .case-hero-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 14px; gap: 16px;
+  }
+  .case-hero-id {
+    font-size: 11px; color: var(--text-3);
+    font-family: ui-monospace, monospace; margin-bottom: 4px;
+  }
+  .case-hero-title {
+    font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3;
+  }
+  .case-hero-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .case-hero-meta {
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+    padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-value { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 12px;
+    font-size: 11px; font-weight: 500;
+  }
+  .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-active { background: var(--status-active-bg); color: #15803D; }
+  .status-paused { background: var(--status-paused-bg); color: #B45309; }
+  .status-closed { background: var(--status-closed-bg); color: #4B5563; }
+  .status-urgent { background: var(--status-urgent-bg); color: #B91C1C; }
+
+  /* ===== Tabs ===== */
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 10px 14px; cursor: pointer; font-size: 13px;
+    color: var(--text-2); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-color: var(--primary); font-weight: 500; }
+  .tab .count {
+    background: var(--bg); color: var(--text-3);
+    font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 500;
+  }
+  .tab.active .count { background: var(--primary-bg); color: var(--primary); }
+
+  /* ===== Content panels ===== */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .grid-1 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title { font-size: 14px; font-weight: 600; }
+  .section-link { font-size: 12px; color: var(--primary); cursor: pointer; }
+
+  /* Sesiones (timeline) */
+  .sessions-timeline { position: relative; }
+  .sessions-timeline::before {
+    content: ''; position: absolute;
+    left: 11px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--border);
+  }
+  .session-item {
+    position: relative; padding: 0 0 16px 32px;
+  }
+  .session-item:last-child { padding-bottom: 0; }
+  .session-marker {
+    position: absolute; left: 0; top: 4px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-3);
+  }
+  .session-item.completed .session-marker { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
+  .session-item.upcoming .session-marker { background: var(--primary); border-color: var(--primary); color: white; }
+  .session-item.upcoming::before {
+    content: ''; position: absolute; left: -16px; top: -4px;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--primary-bg); opacity: 0.4;
+  }
+  .session-content { display: flex; justify-content: space-between; gap: 12px; }
+  .session-info { flex: 1; }
+  .session-number { font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .session-title { font-size: 13px; font-weight: 500; color: var(--text); margin: 1px 0 2px; }
+  .session-note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .session-date { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+
+  /* Participantes */
+  .participant-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    transition: all 0.15s;
+  }
+  .participant-card:hover { border-color: var(--border-strong); background: var(--bg); }
+  .participant-card:last-child { margin-bottom: 0; }
+  .participant-info { flex: 1; min-width: 0; }
+  .participant-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .participant-meta { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+  .role-tag {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+  }
+  .role-consejero { background: var(--role-consejero-bg); color: #1E40AF; }
+  .role-aconsejado { background: var(--role-aconsejado-bg); color: #0F766E; }
+  .role-apoyo { background: var(--role-apoyo-bg); color: #7E22CE; }
+  .role-supervisor { background: var(--role-supervisor-bg); color: #C2410C; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #14B8A6, #0F766E);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .avatar.lg { width: 40px; height: 40px; font-size: 14px; }
+
+  /* Notas */
+  .note {
+    padding: 14px; background: var(--bg);
+    border-radius: var(--radius); margin-bottom: 10px;
+    border-left: 3px solid var(--primary);
+  }
+  .note:last-child { margin-bottom: 0; }
+  .note-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .note-author { font-size: 12px; font-weight: 500; }
+  .note-date { font-size: 11px; color: var(--text-3); }
+  .note-body { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+
+  /* Documentos */
+  .doc-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .doc-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .doc-item:hover { background: var(--bg); }
+  .doc-icon {
+    width: 32px; height: 32px; border-radius: 6px;
+    background: var(--role-consejero-bg); color: var(--role-consejero);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .doc-info { flex: 1; min-width: 0; }
+  .doc-name {
+    font-size: 12px; font-weight: 500; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .doc-meta { font-size: 11px; color: var(--text-3); }
+
+  /* Metadatos en sidebar derecho */
+  .info-block { display: flex; flex-direction: column; gap: 14px; }
+  .info-row { display: flex; flex-direction: column; gap: 3px; }
+  .info-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .info-value { font-size: 13px; color: var(--text); }
+
+  @media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .nav-rail { display: none; }
+    .cases-sidebar { width: 260px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Rail de navegación global -->
+  <nav class="nav-rail">
+    <div class="rail-brand">C</div>
+    <div class="rail-item" title="Inicio">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+    </div>
+    <div class="rail-item active" title="Casos">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </div>
+    <div class="rail-item" title="Personas">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>
+    </div>
+    <div class="rail-item" title="Agenda">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    </div>
+    <div class="rail-item" title="Métricas">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 4 6-6"/></svg>
+    </div>
+    <div class="rail-item" title="Documentos">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+    </div>
+    <div class="rail-spacer"></div>
+    <div class="rail-avatar" title="María Restrepo">MR</div>
+  </nav>
+
+  <!-- Sidebar de casos -->
+  <aside class="cases-sidebar">
+    <div class="cases-header">
+      <div class="cases-header-top">
+        <div class="cases-title">Mis casos</div>
+        <button class="btn-icon" title="Nuevo caso" style="width:26px;height:26px">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="cases-search">
+        <svg class="cases-search-icon" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Buscar caso…">
+      </div>
+      <div class="cases-filter">
+        <div class="filter-chip active">Todos</div>
+        <div class="filter-chip">Activos</div>
+        <div class="filter-chip">Míos</div>
+      </div>
+    </div>
+    <div class="cases-list">
+      <div class="case-item active">
+        <div class="case-item-top">
+          <span class="status-dot active"></span>
+          <span class="case-item-title">Acompañamiento pastoral — Familia Mendoza</span>
+          <span class="unread-dot" title="Actividad reciente"></span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0024 · 4 jun</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#0D9488,#0F766E)">LM</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)">JM</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#9333EA,#7E22CE)">CM</div>
+            <span class="case-item-people-more">+1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot urgent"></span>
+          <span class="case-item-title">Crisis matrimonial — Pareja Rivas</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0023 · 3 jun</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#EA580C,#C2410C)">AR</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#DC2626,#B91C1C)">JR</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot active"></span>
+          <span class="case-item-title">Duelo — Adolescente</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0022 · 5 jun</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#14B8A6,#0D9488)">SP</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#0D9488,#0F766E)">DP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot paused"></span>
+          <span class="case-item-title">Orientación vocacional</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0021 · en pausa</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#7C3AED,#6D28D9)">DG</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot active"></span>
+          <span class="case-item-title">Restauración conyugal — Salinas</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0020 · 6 jun</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#F59E0B,#D97706)">PS</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#EA580C,#C2410C)">LS</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#0D9488,#0F766E)">CS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot active"></span>
+          <span class="case-item-title">Adicciones — Recuperación</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0018 · 3 jun</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#DC2626,#B91C1C)">RC</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)">LC</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#14B8A6,#0D9488)">MC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot closed"></span>
+          <span class="case-item-title">Proceso personal — Elena V.</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0019 · cerrado</span>
+        </div>
+      </div>
+
+      <div class="case-item">
+        <div class="case-item-top">
+          <span class="status-dot active"></span>
+          <span class="case-item-title">Separación difícil</span>
+        </div>
+        <div class="case-item-meta">
+          <span>CAS-0017 · 7 jun</span>
+          <div class="case-item-people">
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#9333EA,#7E22CE)">MC</div>
+            <div class="mini-avatar" style="background:linear-gradient(135deg,#0D9488,#0F766E)">FC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>Consejerías</span>
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        <span>Casos</span>
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        <strong>CAS-0024</strong>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Exportar
+        </button>
+        <button class="btn btn-ghost">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15 1.65 1.65 0 003.18 14H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+        <button class="btn btn-primary">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Nueva sesión
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-scroll">
+      <div class="case-detail">
+        <!-- Hero del caso -->
+        <div class="case-hero">
+          <div class="case-hero-top">
+            <div>
+              <div class="case-hero-id">CAS-0024 · Abierto el 12 mar 2026</div>
+              <h1 class="case-hero-title">Acompañamiento pastoral — Familia Mendoza</h1>
+            </div>
+            <div class="case-hero-actions">
+              <span class="status status-active">Activo</span>
+              <button class="btn-icon" title="Más opciones">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="case-hero-meta">
+            <div class="meta-item">
+              <span class="meta-label">Consejero principal</span>
+              <span class="meta-value">María Restrepo</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Sesiones</span>
+              <span class="meta-value">7 / 12</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Próxima sesión</span>
+              <span class="meta-value">4 jun · 10:00</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Categoría</span>
+              <span class="meta-value">Restauración familiar</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Frecuencia</span>
+              <span class="meta-value">Quincenal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <div class="tab active" data-tab="overview">Resumen</div>
+          <div class="tab" data-tab="sessions">Sesiones <span class="count">7</span></div>
+          <div class="tab" data-tab="participants">Participantes <span class="count">4</span></div>
+          <div class="tab" data-tab="notes">Notas</div>
+          <div class="tab" data-tab="docs">Documentos <span class="count">3</span></div>
+        </div>
+
+        <!-- Panel: Resumen -->
+        <div class="panel active" data-panel="overview">
+          <div class="grid-2">
+            <div class="grid-1">
+              <div class="section">
+                <div class="section-head">
+                  <div class="section-title">Sesiones recientes</div>
+                  <span class="section-link">Ver todas →</span>
+                </div>
+                <div class="sessions-timeline">
+                  <div class="session-item upcoming">
+                    <div class="session-marker">
+                      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div class="session-content">
+                      <div class="session-info">
+                        <div class="session-number">Sesión 8 · Próxima</div>
+                        <div class="session-title">Repaso de acuerdos y planificación</div>
+                        <div class="session-note">Confirmar agenda con la familia. Traer guía de comunicación.</div>
+                      </div>
+                      <div class="session-date">4 jun · 10:00</div>
+                    </div>
+                  </div>
+                  <div class="session-item completed">
+                    <div class="session-marker">
+                      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div class="session-content">
+                      <div class="session-info">
+                        <div class="session-number">Sesión 7 · 28 may</div>
+                        <div class="session-title">Conflictos recurrentes: identificando patrones</div>
+                        <div class="session-note">Avance significativo. Carlos y Lucía reconocieron ciclos.</div>
+                      </div>
+                      <div class="session-date">hace 4 días</div>
+                    </div>
+                  </div>
+                  <div class="session-item completed">
+                    <div class="session-marker">
+                      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div class="session-content">
+                      <div class="session-info">
+                        <div class="session-number">Sesión 6 · 14 may</div>
+                        <div class="session-title">Técnicas de escucha activa</div>
+                        <div class="session-note">Ejercicios prácticos. Buena disposición de los hijos.</div>
+                      </div>
+                      <div class="session-date">hace 2 sem</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <div class="section-title">Notas del caso</div>
+                  <span class="section-link">+ Agregar nota</span>
+                </div>
+                <div class="note">
+                  <div class="note-head">
+                    <span class="note-author">María Restrepo</span>
+                    <span class="note-date">28 may · post-sesión</span>
+                  </div>
+                  <div class="note-body">
+                    Avance importante: la familia logró identificar el patrón "crítica–defensa" sin recurrir a él durante el role-playing. Recomiendo seguir fortaleciendo el espacio de validación emocional en las próximas sesiones.
+                  </div>
+                </div>
+                <div class="note">
+                  <div class="note-head">
+                    <span class="note-author">Padre Felipe Ortiz <span class="role-tag role-supervisor" style="margin-left:6px">Supervisor</span></span>
+                    <span class="note-date">14 may</span>
+                  </div>
+                  <div class="note-body">
+                    Aprobado el plan de la sesión 6. Sugerencia: introducir bitácora emocional para que cada uno registre episodios entre sesiones.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-1">
+              <div class="section">
+                <div class="section-head">
+                  <div class="section-title">Participantes</div>
+                  <span class="section-link">+ Agregar</span>
+                </div>
+                <div class="participant-card">
+                  <div class="avatar lg" style="background:linear-gradient(135deg,#0D9488,#0F766E)">LM</div>
+                  <div class="participant-info">
+                    <div class="participant-name">Lucía Mendoza</div>
+                    <div class="participant-meta">Madre · 42 años</div>
+                  </div>
+                  <span class="role-tag role-aconsejado">Aconsejado</span>
+                </div>
+                <div class="participant-card">
+                  <div class="avatar lg" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)">JM</div>
+                  <div class="participant-info">
+                    <div class="participant-name">Javier Mendoza</div>
+                    <div class="participant-meta">Padre · 45 años</div>
+                  </div>
+                  <span class="role-tag role-aconsejado">Aconsejado</span>
+                </div>
+                <div class="participant-card">
+                  <div class="avatar lg" style="background:linear-gradient(135deg,#9333EA,#7E22CE)">CM</div>
+                  <div class="participant-info">
+                    <div class="participant-name">Carlos Mendoza</div>
+                    <div class="participant-meta">Hijo · 17 años</div>
+                  </div>
+                  <span class="role-tag role-apoyo">Apoyo</span>
+                </div>
+                <div class="participant-card">
+                  <div class="avatar lg" style="background:linear-gradient(135deg,#EA580C,#C2410C)">FO</div>
+                  <div class="participant-info">
+                    <div class="participant-name">Padre Felipe Ortiz</div>
+                    <div class="participant-meta">Párroco</div>
+                  </div>
+                  <span class="role-tag role-supervisor">Supervisor</span>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-head">
+                  <div class="section-title">Información del caso</div>
+                </div>
+                <div class="info-block">
+                  <div class="info-row">
+                    <span class="info-label">Modalidad</span>
+                    <span class="info-value">Presencial · Sala 2</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Origen</span>
+                    <span class="info-value">Derivación pastoral</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Confidencialidad</span>
+                    <span class="info-value"><span class="status status-closed" style="font-size:10px">Estándar</span></span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">Consentimientos</span>
+                    <span class="info-value">4 / 4 firmados ✓</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Sesiones -->
+        <div class="panel" data-panel="sessions">
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">Todas las sesiones (12 programadas)</div>
+              <span class="section-link">+ Agendar sesión</span>
+            </div>
+            <div class="sessions-timeline">
+              <div class="session-item upcoming">
+                <div class="session-marker"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                <div class="session-content">
+                  <div class="session-info">
+                    <div class="session-number">Sesión 8</div>
+                    <div class="session-title">Repaso de acuerdos y planificación</div>
+                    <div class="session-note">Por agendar detalles con familia.</div>
+                  </div>
+                  <div class="session-date">4 jun · 10:00</div>
+                </div>
+              </div>
+              <div class="session-item completed">
+                <div class="session-marker"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+                <div class="session-content">
+                  <div class="session-info">
+                    <div class="session-number">Sesión 7 · 28 may</div>
+                    <div class="session-title">Conflictos recurrentes</div>
+                    <div class="session-note">Avance significativo.</div>
+                  </div>
+                  <div class="session-date">Completada</div>
+                </div>
+              </div>
+              <div class="session-item completed">
+                <div class="session-marker"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+                <div class="session-content">
+                  <div class="session-info">
+                    <div class="session-number">Sesión 6 · 14 may</div>
+                    <div class="session-title">Técnicas de escucha activa</div>
+                  </div>
+                  <div class="session-date">Completada</div>
+                </div>
+              </div>
+              <div class="session-item completed">
+                <div class="session-marker"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+                <div class="session-content">
+                  <div class="session-info">
+                    <div class="session-number">Sesión 5 · 30 abr</div>
+                    <div class="session-title">Expresar necesidades sin culpar</div>
+                  </div>
+                  <div class="session-date">Completada</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Participantes -->
+        <div class="panel" data-panel="participants">
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">Participantes del caso</div>
+              <span class="section-link">+ Agregar participante</span>
+            </div>
+            <div class="participant-card">
+              <div class="avatar lg" style="background:linear-gradient(135deg,#0D9488,#0F766E)">LM</div>
+              <div class="participant-info">
+                <div class="participant-name">Lucía Mendoza</div>
+                <div class="participant-meta">lucia.m@email.com · 42 años · Desde 12 mar 2026</div>
+              </div>
+              <span class="role-tag role-aconsejado">Aconsejado</span>
+            </div>
+            <div class="participant-card">
+              <div class="avatar lg" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)">JM</div>
+              <div class="participant-info">
+                <div class="participant-name">Javier Mendoza</div>
+                <div class="participant-meta">javier.m@email.com · 45 años · Desde 12 mar 2026</div>
+              </div>
+              <span class="role-tag role-aconsejado">Aconsejado</span>
+            </div>
+            <div class="participant-card">
+              <div class="avatar lg" style="background:linear-gradient(135deg,#9333EA,#7E22CE)">CM</div>
+              <div class="participant-info">
+                <div class="participant-name">Carlos Mendoza</div>
+                <div class="participant-meta">carlos.m@email.com · 17 años · Desde 2 abr 2026</div>
+              </div>
+              <span class="role-tag role-apoyo">Apoyo</span>
+            </div>
+            <div class="participant-card">
+              <div class="avatar lg" style="background:linear-gradient(135deg,#EA580C,#C2410C)">FO</div>
+              <div class="participant-info">
+                <div class="participant-name">Padre Felipe Ortiz</div>
+                <div class="participant-meta">felipe@parroquia.org · Supervisor pastoral</div>
+              </div>
+              <span class="role-tag role-supervisor">Supervisor</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Documentos -->
+        <div class="panel" data-panel="docs">
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">Documentos del caso</div>
+              <span class="section-link">+ Subir archivo</span>
+            </div>
+            <div class="doc-grid">
+              <div class="doc-item">
+                <div class="doc-icon">PDF</div>
+                <div class="doc-info">
+                  <div class="doc-name">Consentimiento informado.pdf</div>
+                  <div class="doc-meta">142 KB · 12 mar</div>
+                </div>
+              </div>
+              <div class="doc-item">
+                <div class="doc-icon">PDF</div>
+                <div class="doc-info">
+                  <div class="doc-name">Plan de sesiones v2.pdf</div>
+                  <div class="doc-meta">86 KB · 20 mar</div>
+                </div>
+              </div>
+              <div class="doc-item">
+                <div class="doc-icon" style="background:#FEF3C7;color:#D97706">DOC</div>
+                <div class="doc-info">
+                  <div class="doc-name">Bitácora emocional.docx</div>
+                  <div class="doc-meta">24 KB · 14 may</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Notas -->
+        <div class="panel" data-panel="notes">
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">Todas las notas</div>
+              <span class="section-link">+ Nueva nota</span>
+            </div>
+            <div class="note">
+              <div class="note-head">
+                <span class="note-author">María Restrepo</span>
+                <span class="note-date">28 may · post-sesión</span>
+              </div>
+              <div class="note-body">Avance importante: la familia logró identificar el patrón "crítica–defensa" sin recurrir a él durante el role-playing. Recomiendo seguir fortaleciendo el espacio de validación emocional en las próximas sesiones.</div>
+            </div>
+            <div class="note">
+              <div class="note-head">
+                <span class="note-author">Padre Felipe Ortiz <span class="role-tag role-supervisor" style="margin-left:6px">Supervisor</span></span>
+                <span class="note-date">14 may</span>
+              </div>
+              <div class="note-body">Aprobado el plan de la sesión 6. Sugerencia: introducir bitácora emocional para que cada uno registre episodios entre sesiones.</div>
+            </div>
+            <div class="note">
+              <div class="note-head">
+                <span class="note-author">María Restrepo</span>
+                <span class="note-date">2 abr</span>
+              </div>
+              <div class="note-body">Se integra a Carlos (17) como participante de apoyo. Padres accedieron tras conversación individual.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-panel="${target}"]`).classList.add('active');
+    });
+  });
+
+  // Filter chips
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+    });
+  });
+
+  // Click en caso del sidebar
+  document.querySelectorAll('.case-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.case-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      const title = item.querySelector('.case-item-title').textContent;
+      document.querySelector('.case-hero-title').textContent = title;
+    });
+  });
+</script>
+</body>
+</html>

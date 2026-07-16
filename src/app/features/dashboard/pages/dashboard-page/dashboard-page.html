@@ -1,0 +1,169 @@
+<!-- src/app/features/dashboard/pages/dashboard-page/dashboard-page.html -->
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Dashboard GRC</h1>
+    <p class="text-sm text-gray-500 mt-1">Visión general del sistema de gestión de riesgos y cumplimiento</p>
+  </div>
+  <button
+    type="button"
+    class="btn btn-sm btn-outlined-gray"
+    (click)="recargar()"
+    [disabled]="data.isLoading()"
+  >
+    <svg class="text-xs"
+         [class.animate-spin]="data.isLoading()"
+         [pIcon]="data.isLoading() ? 'spinner' : 'refresh'"></svg>
+    Actualizar
+  </button>
+</div>
+
+@if (data.isLoading()) {
+  <div class="flex items-center justify-center py-20">
+    <svg class="text-3xl text-primary animate-spin" [pIcon]="'spinner'"></svg>
+  </div>
+} @else if (data.error()) {
+  <div class="msg msg-error">
+    <svg class="text-base shrink-0" [pIcon]="'times-circle'"></svg>
+    <span>Error al cargar el dashboard. Verifica la conexión con el backend.</span>
+  </div>
+} @else if (data.value(); as d) {
+  <!-- KPIs -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+    <div class="card">
+      <div class="card-body">
+        <p class="meta-label">Riesgos</p>
+        <p class="text-2xl font-bold text-primary mt-1">{{ d.resumen.total_riesgos }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <p class="meta-label">Controles</p>
+        <p class="text-2xl font-bold text-primary mt-1">{{ d.resumen.total_controles }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <p class="meta-label">Auditorías</p>
+        <p class="text-2xl font-bold text-primary mt-1">{{ d.resumen.total_auditorias }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <p class="meta-label">Hallazgos</p>
+        <p class="text-2xl font-bold text-primary mt-1">{{ d.resumen.total_hallazgos }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <p class="meta-label">No conformidades</p>
+        <p class="text-2xl font-bold text-red-600 mt-1">{{ d.resumen.total_no_conformidades }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+    <!-- Riesgos por nivel -->
+    <app-card title="Riesgos por nivel">
+      <div class="space-y-2.5">
+        @for (nivel of niveles; track nivel) {
+          @let count = d.riesgos_por_nivel[nivel] ?? 0;
+          @let total = d.resumen.total_riesgos || 1;
+          @let pct = formatPercent(count, total);
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-gray-700">{{ NIVEL_RIESGO_LABEL[nivel] }}</span>
+              <span class="text-gray-500">{{ count }} ({{ pct }}%)</span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   [class.bg-green-500]="nivel === 'bajo'"
+                   [class.bg-sky-500]="nivel === 'medio'"
+                   [class.bg-amber-500]="nivel === 'alto'"
+                   [class.bg-red-500]="nivel === 'critico'"
+                   [style.width.%]="pct"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <!-- Hallazgos por severidad -->
+    <app-card title="Hallazgos por severidad">
+      <div class="space-y-2.5">
+        @for (key of objectKeys(d.hallazgos_por_severidad); track key) {
+          @let count = d.hallazgos_por_severidad[key] ?? 0;
+          @let total = d.resumen.total_hallazgos || 1;
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-gray-700">{{ severidadLabel(key) }}</span>
+              <span class="text-gray-500">{{ count }}</span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   [class.bg-gray-400]="key === 'baja'"
+                   [class.bg-sky-500]="key === 'media'"
+                   [class.bg-amber-500]="key === 'alta'"
+                   [class.bg-red-500]="key === 'critica'"
+                   [style.width.%]="formatPercent(count, total)"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <!-- Auditorías por estado -->
+    <app-card title="Auditorías por estado">
+      <div class="space-y-2">
+        @for (key of objectKeys(d.auditorias_por_estado); track key) {
+          @let count = d.auditorias_por_estado[key] ?? 0;
+          <div class="flex items-center justify-between py-1.5 border-b border-gris last:border-0">
+            <span class="text-sm text-gray-700">{{ estadoAuditoriaLabel(key) }}</span>
+            <span class="badge badge-md badge-primary">{{ count }}</span>
+          </div>
+        }
+      </div>
+    </app-card>
+  </div>
+
+  <!-- Mapa de riesgos -->
+  <app-card title="Mapa de riesgos" subtitle="Nivel inherente vs residual">
+    @if (d.mapa_riesgos.length === 0) {
+      <p class="text-sm text-gray-400 italic py-4 text-center">No hay riesgos registrados</p>
+    } @else {
+      <div class="table-container">
+        <table class="table-root">
+          <thead>
+            <tr class="table-header-row">
+              <th class="table-th">Código</th>
+              <th class="table-th">Riesgo</th>
+              <th class="table-th">Categoría</th>
+              <th class="table-th">Nivel inherente</th>
+              <th class="table-th">Controles</th>
+              <th class="table-th">Residual</th>
+              <th class="table-th">Nivel residual</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of d.mapa_riesgos; track m.codigo) {
+              <tr class="table-tr">
+                <td class="table-td font-mono text-xs">{{ m.codigo }}</td>
+                <td class="table-td font-medium text-gray-800">{{ m.nombre }}</td>
+                <td class="table-td">{{ CATEGORIA_LABEL[m.categoria] }}</td>
+                <td class="table-td">
+                  <span [class]="NIVEL_RIESGO_CLASS[m.nivel_inherente]">{{ NIVEL_RIESGO_LABEL[m.nivel_inherente] }}</span>
+                </td>
+                <td class="table-td text-center">
+                  <span class="badge badge-md badge-info">{{ m.controles_count }}</span>
+                </td>
+                <td class="table-td font-mono text-xs">{{ m.riesgo_residual }}</td>
+                <td class="table-td">
+                  <span [class]="NIVEL_RIESGO_CLASS[m.nivel_residual]">{{ NIVEL_RIESGO_LABEL[m.nivel_residual] }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-card>
+}

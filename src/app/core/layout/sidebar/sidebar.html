@@ -1,0 +1,87 @@
+<aside
+  class="h-screen bg-primary flex-none transition-all duration-300 ease-in-out overflow-hidden"
+  [class.w-50]="layoutState.sidebarOpen()"
+  [class.w-14]="!layoutState.sidebarOpen()"
+>
+  <nav class="flex flex-col gap-0.5 p-2 mt-2 w-full">
+    @for (item of nav.items(); track item.ruta) {
+      @if (item.hijos && item.hijos.length > 0) {
+        <!-- Item padre con hijos -->
+        <button
+          (click)="toggleHijos(item.ruta)"
+          class="w-full flex items-center px-3 py-2.5 rounded-lg text-white hover:bg-white/10 transition-colors text-sm font-medium"
+          [class.gap-3]="layoutState.sidebarOpen()"
+          [class.justify-center]="!layoutState.sidebarOpen()"
+        >
+          <app-nav-icon [icon]="item.icon" [label]="item.label" />
+          @if (layoutState.sidebarOpen()) {
+            <span
+              class="truncate flex-1 text-left whitespace-nowrap transition-opacity duration-200"
+              [class.opacity-0]="!layoutState.sidebarOpen()"
+              [class.pointer-events-none]="!layoutState.sidebarOpen()"
+            >{{ item.label }}</span>
+            <svg
+              class="w-3.5 h-3.5 shrink-0 transition-all duration-200"
+              [class.rotate-190]="estaExpandido(item.ruta)"
+              [class.opacity-0]="!layoutState.sidebarOpen()"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          }
+        </button>
+
+        <!-- Hijos — animación max-height en lugar de @if abrupto -->
+        <div
+          class="flex flex-col gap-0.5 ml-3 pl-1 border-l border-white/10 overflow-hidden transition-[max-height] duration-300 ease-in-out"
+          [class.max-h-0]="!layoutState.sidebarOpen() || !estaExpandido(item.ruta)"
+          [class.max-h-96]="layoutState.sidebarOpen() && estaExpandido(item.ruta)"
+        >
+          @for (hijo of item.hijos; track hijo.ruta) {
+            <a
+              [routerLink]="hijo.ruta"
+              routerLinkActive
+              #rla="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: false }"
+              class="flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors text-sm"
+              [class]="rla.isActive ? 'bg-white text-primary hover:bg-white/80' : 'text-white hover:bg-white/10'"
+            >
+              <app-nav-icon [icon]="hijo.icon" [label]="hijo.label" />
+              <span class="truncate">{{ hijo.label }}</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <!-- Item simple sin hijos -->
+        <a
+          [routerLink]="item.ruta"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [routerLinkActiveOptions]="{ exact: false }"
+          class="flex items-center px-3 py-2.5 rounded-lg transition-colors text-sm font-medium"
+          [class]="rla.isActive
+            ? 'text-primary bg-white hover:bg-white/80'
+            : 'text-white hover:bg-white/10'"
+          [class.gap-3]="layoutState.sidebarOpen()"
+        >
+          <app-nav-icon [icon]="item.icon" [label]="item.label" />
+          <span
+            class="truncate whitespace-nowrap transition-opacity duration-200"
+            [class.opacity-0]="!layoutState.sidebarOpen()"
+            [class.pointer-events-none]="!layoutState.sidebarOpen()"
+          >{{ item.label }}</span>
+        </a>
+      }
+
+    } @empty {
+      <p class="text-white/70 text-xs text-center py-6">Sin navegación</p>
+    }
+  </nav>
+</aside>

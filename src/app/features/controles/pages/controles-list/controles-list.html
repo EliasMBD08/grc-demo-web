@@ -1,0 +1,156 @@
+<!-- src/app/features/controles/pages/controles-list/controles-list.html -->
+<div class="flex items-center justify-between mb-4">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Controles</h1>
+    <p class="text-sm text-gray-500 mt-1">Gestión de controles preventivos, detectivos y correctivos</p>
+  </div>
+  <app-button
+    label="Nuevo control"
+    icon="plus"
+    severity="primary"
+    (clicked)="abrirCrear()"
+  />
+</div>
+
+<app-card>
+  <!-- Filtros -->
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <div class="search-wrapper flex-1 min-w-50">
+      <svg class="search-icon text-sm" [pIcon]="'search'"></svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por código o nombre..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+    </div>
+    <app-filter-dropdown
+      [options]="efectividades"
+      [value]="filtroEfectividad()"
+      label="Efectividad"
+      placeholder="Todas"
+      [block]="false"
+      (valueChange)="filtroEfectividad.set($event)"
+    />
+    <app-filter-dropdown
+      [options]="riesgosOptions()"
+      [value]="filtroRiesgo()"
+      label="Riesgo"
+      placeholder="Todos"
+      [block]="false"
+      [searchable]="true"
+      (valueChange)="cambiarFiltroRiesgo($event)"
+    />
+    <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        [checked]="mostrarInactivos()"
+        (change)="toggleInactivos()"
+        class="w-4 h-4 accent-primary"
+      />
+      Mostrar inactivos
+    </label>
+    <app-button
+      icon="refresh"
+      variant="text"
+      severity="contrast"
+      (clicked)="recargar()"
+      [iconLoading]="data.isLoading()"
+    />
+  </div>
+
+  <!-- Tabla -->
+  @if (data.isLoading() && !data.value()) {
+    <div class="flex items-center justify-center py-12">
+      <svg class="text-2xl text-primary animate-spin" [pIcon]="'spinner'"></svg>
+    </div>
+  } @else if (data.error()) {
+    <div class="msg msg-error">
+      <svg class="text-base shrink-0" [pIcon]="'times-circle'"></svg>
+      <span>Error al cargar controles.</span>
+    </div>
+  } @else if (controlesFiltrados().length === 0) {
+    <p class="text-sm text-gray-400 italic py-8 text-center">
+      {{ controles().length === 0 ? 'No hay controles registrados' : 'No hay controles que coincidan con los filtros' }}
+    </p>
+  } @else {
+    <div class="table-container">
+      <table class="table-root">
+        <thead>
+          <tr class="table-header-row">
+            <th class="table-th">Código</th>
+            <th class="table-th">Nombre</th>
+            <th class="table-th">Tipo</th>
+            <th class="table-th">Naturaleza</th>
+            <th class="table-th">Frecuencia</th>
+            <th class="table-th">Efectividad</th>
+            <th class="table-th">Responsable</th>
+            <th class="table-th">Estado</th>
+            <th class="table-th text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of controlesFiltrados(); track c.id) {
+            <tr class="table-tr" [class.opacity-60]="!c.activo">
+              <td class="table-td font-mono text-xs">{{ c.codigo }}</td>
+              <td class="table-td font-medium text-gray-800 max-w-xs truncate" [title]="c.nombre">
+                {{ c.nombre }}
+              </td>
+              <td class="table-td">{{ TIPO_CONTROL_LABEL[c.tipo] }}</td>
+              <td class="table-td">{{ c.naturaleza }}</td>
+              <td class="table-td">{{ FRECUENCIA_CONTROL_LABEL[c.frecuencia] }}</td>
+              <td class="table-td">
+                <span [class]="EFECTIVIDAD_CLASS[c.efectividad]">{{ EFECTIVIDAD_CONTROL_LABEL[c.efectividad] }}</span>
+              </td>
+              <td class="table-td">{{ c.responsable }}</td>
+              <td class="table-td">
+                @if (c.activo) {
+                  <span class="tag tag-success">Activo</span>
+                } @else {
+                  <span class="tag tag-gray">Inactivo</span>
+                }
+              </td>
+              <td class="table-td">
+                <div class="flex items-center justify-end gap-1">
+                  <app-button
+                    icon="pencil"
+                    variant="text"
+                    severity="contrast"
+                    size="sm"
+                    tooltip="Editar"
+                    (clicked)="abrirEditar(c)"
+                  />
+                  @if (c.activo) {
+                    <app-button
+                      icon="trash"
+                      variant="text"
+                      severity="danger"
+                      size="sm"
+                      tooltip="Desactivar"
+                      (clicked)="eliminar(c)"
+                    />
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>
+
+<!-- Modal crear/editar -->
+<app-dialog
+  [visible]="modalOpen()"
+  [header]="controlEdit() ? 'Editar control ' + controlEdit()!.codigo : 'Nuevo control'"
+  size="lg"
+  (closed)="cerrarForm()"
+>
+  <app-control-form
+    [control]="controlEdit()"
+    (saved)="onSaved()"
+    (cancelled)="cerrarForm()"
+  />
+</app-dialog>

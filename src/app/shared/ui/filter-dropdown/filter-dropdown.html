@@ -1,0 +1,138 @@
+<div class="filter-wrapper" [class.is-block]="block()">
+
+  <button
+    #trigger
+    type="button"
+    role="combobox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-haspopup]="'listbox'"
+    [attr.aria-disabled]="disabled()"
+    [disabled]="disabled()"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+    [class]="'filter-trigger filter-trigger--' + size()
+      + (hasValue() ? ' is-active' : '')
+      + (isOpen() ? ' is-open' : '')"
+  >
+    <span class="flex items-center gap-1.5 min-w-0 flex-1">
+      @if (showIcon()) {
+        @if (selectedOption()?.color) {
+          <span class="filter-dot shrink-0" [style.background-color]="selectedOption()!.color"></span>
+        } @else if (selectedOption()?.icon) {
+          <svg [class]="selectedOption()!.icon + ' text-xs shrink-0'"
+               [pIcon]="selectedOption()!.icon ?? ''"></svg>
+        } @else if (hasValue()) {
+          <svg class="text-xs shrink-0" [pIcon]="'filter-fill'"></svg>
+        }
+      }
+      <span class="truncate text-left">{{ displayLabel() }}</span>
+    </span>
+
+    <svg class="shrink-0 transition-transform duration-150"
+         [class.rotate-180]="isOpen()"
+         [class.text-[10px]]="size() === 'sm'"
+         [class.text-xs]="size() === 'md'"
+         [pIcon]="'chevron-down'"></svg>
+  </button>
+
+  <ng-template #dropdownPanel>
+    <div class="filter-panel animate-fade-in-down" role="listbox" data-open="true">
+
+      @if (label() || searchable()) {
+        <div class="filter-panel__header">
+          @if (label()) {
+            <span class="filter-panel__header-label">{{ label() }}</span>
+          }
+          @if (searchable()) {
+            <div class="filter-panel__search">
+              <svg class="shrink-0 text-gray-400"
+                   [class.text-[10px]]="size() === 'sm'"
+                   [class.text-xs]="size() === 'md'"
+                   [pIcon]="'search'"></svg>
+              <input
+                #searchInput
+                type="text"
+                class="filter-panel__search-input"
+                [placeholder]="searchPlaceholder()"
+                [value]="searchTerm()"
+                (input)="onSearchInput($event)"
+                (keydown)="onSearchKeydown($event)"
+                (click)="$event.stopPropagation()"
+              />
+              @if (searchTerm()) {
+                <button
+                  type="button"
+                  class="filter-panel__search-clear"
+                  (click)="clearSearch()"
+                  tabindex="-1"
+                >
+                  <svg [class.text-xs]="size() === 'sm'"
+                       [class.text-sm]="size() === 'md'"
+                       [pIcon]="'times-circle'"></svg>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <div class="filter-panel__items">
+        @for (opt of filteredOptions(); track trackByIndex($index); let i = $index) {
+          <button
+            type="button"
+            role="option"
+            [attr.data-idx]="i"
+            [attr.aria-selected]="opt.value === value()"
+            [attr.aria-disabled]="opt.disabled"
+            [disabled]="opt.disabled"
+            (click)="selectOption(opt)"
+            (mouseenter)="focusedIndex.set(i)"
+            [class.is-selected]="opt.value === value()"
+            [class.is-focused]="focusedIndex() === i"
+            class="filter-panel__item"
+          >
+            @if (opt.color) {
+              <span class="filter-dot shrink-0" [style.background-color]="opt.color"></span>
+            } @else if (opt.icon) {
+              <svg [class]="opt.icon + ' shrink-0 text-gray-500'"
+                   [class.text-[10px]]="size() === 'sm'"
+                   [class.text-xs]="size() === 'md'"
+                   [pIcon]="opt.icon ?? ''"></svg>
+            } @else {
+              <span class="filter-dot-placeholder shrink-0"></span>
+            }
+            <span class="flex-1 text-left truncate">{{ opt.label }}</span>
+            @if (opt.value === value()) {
+              <svg class="shrink-0 text-primary"
+                   [class.text-[10px]]="size() === 'sm'"
+                   [class.text-xs]="size() === 'md'"
+                   [pIcon]="'check'"></svg>
+            }
+          </button>
+        } @empty {
+          <div class="filter-panel__empty">
+            @if (searchTerm()) {
+              Sin resultados para «{{ searchTerm() }}»
+            } @else {
+              Sin opciones
+            }
+          </div>
+        }
+      </div>
+
+      @if (clearable() && hasValue()) {
+        <button
+          type="button"
+          class="filter-panel__footer"
+          (click)="clear()"
+        >
+          <svg [class.text-[10px]]="size() === 'sm'"
+               [class.text-xs]="size() === 'md'"
+               [pIcon]="'times'"></svg>
+          Limpiar filtro
+        </button>
+      }
+    </div>
+  </ng-template>
+
+</div>

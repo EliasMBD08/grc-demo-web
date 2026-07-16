@@ -1,0 +1,50 @@
+.ac-trigger {
+  position: relative;
+}
+
+.ac-search-icon {
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.ac-input {
+  padding-left: 2rem;
+  padding-right: 2rem;
+  height: 34px;
+}
+
+.ac-clear-icon {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.ac-clear-icon:hover {
+  color: #1086b4;
+}
+
+.ac-option:not(.ac-highlighted):hover {
+  background-color: #f3f4f6;
+}
+
+.ac-mark {
+  background-color: #fef08a;
+  color: inherit;
+  padding: 0;
+  font-weight: 600;
+}
+
+.ac-highlighted .ac-mark {
+  background-color: #fde047;
+  color: #ffffff;
+}

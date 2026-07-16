@@ -1,0 +1,74 @@
+<!-- src/app/features/auditorias/pages/auditoria-form/auditoria-form.html -->
+<form (submit)="onSubmit($event)" novalidate class="space-y-4">
+  <div class="grid grid-cols-2 gap-4">
+    <app-text-input
+      [field]="form.codigo"
+      label="Código"
+      placeholder="AUD-0001"
+      [readonly]="isEdit()"
+    />
+    <app-select-field
+      [field]="form.tipo"
+      [options]="tipos"
+      optionLabel="label"
+      optionValue="value"
+      label="Tipo"
+      placeholder="Seleccionar..."
+    />
+  </div>
+
+  <app-text-input
+    [field]="form.nombre"
+    label="Nombre"
+    placeholder="Auditoría ISO 27001 2025"
+  />
+
+  <app-textarea-field
+    [field]="form.objetivo"
+    label="Objetivo"
+    placeholder="Objetivo de la auditoría..."
+    [rows]="2"
+  />
+
+  <app-textarea-field
+    [field]="form.alcance"
+    label="Alcance"
+    placeholder="Alcance de la auditoría..."
+    [rows]="2"
+  />
+
+  <div class="grid grid-cols-2 gap-4">
+    <app-datetime-field
+      [field]="form.fecha_inicio"
+      label="Fecha inicio"
+      [showTime]="false"
+    />
+    <app-datetime-field
+      [field]="form.fecha_fin"
+      label="Fecha fin"
+      [showTime]="false"
+    />
+  </div>
+
+  <app-text-input
+    [field]="form.auditor_lider"
+    label="Auditor líder"
+    placeholder="Ana Auditor"
+  />
+
+  <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+    <app-button
+      label="Cancelar"
+      variant="outlined"
+      severity="contrast"
+      (clicked)="cancelled.emit()"
+      [disabled]="submitting()"
+    />
+    <app-button
+      [label]="isEdit() ? 'Actualizar' : 'Crear'"
+      severity="primary"
+      type="submit"
+      [loading]="submitting()"
+    />
+  </div>
+</form>

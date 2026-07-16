@@ -1,0 +1,27 @@
+<div class="flex flex-col gap-1 w-full">
+  @if (label()) {
+    <label class="field-label">
+      {{ label() }}
+      @if (tooltip()) {
+        <svg class="text-xs text-gray-400 cursor-help"
+             [appTooltip]="tooltip()!"
+             [tooltipPosition]="tooltipPosition()"
+             [pIcon]="'info-circle'"></svg>
+      }
+    </label>
+  }
+  <textarea
+    [formField]="field()"
+    [placeholder]="placeholder()"
+    [readOnly]="readonly()"
+    [rows]="rows()"
+    class="field-control resize-none"
+    [class.is-error]="!!fieldErrors()"
+  ></textarea>
+  @if (fieldErrors()) {
+    <span class="field-error-msg">
+      <svg class="text-xs" [pIcon]="'exclamation-circle'"></svg>
+      {{ fieldErrors()![0].message }}
+    </span>
+  }
+</div>

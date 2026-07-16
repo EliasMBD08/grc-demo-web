@@ -1,0 +1,94 @@
+<!-- src/app/features/hallazgos/pages/hallazgo-form/hallazgo-form.html -->
+<form (submit)="onSubmit($event)" novalidate class="space-y-4">
+  <div class="grid grid-cols-2 gap-4">
+    <app-text-input
+      [field]="form.codigo"
+      label="Código"
+      placeholder="H-0001"
+      [readonly]="isEdit()"
+    />
+    <app-datetime-field
+      [field]="form.fecha_deteccion"
+      label="Fecha detección"
+      [showTime]="false"
+    />
+  </div>
+
+  <app-text-input
+    [field]="form.titulo"
+    label="Título"
+    placeholder="Falta registro de eventos en API"
+  />
+
+  <app-textarea-field
+    [field]="form.descripcion"
+    label="Descripción"
+    placeholder="Detalle del hallazgo..."
+    [rows]="3"
+  />
+
+  <div class="grid grid-cols-2 gap-4">
+    <app-select-field
+      [field]="form.tipo"
+      [options]="tipos"
+      optionLabel="label"
+      optionValue="value"
+      label="Tipo"
+      placeholder="Seleccionar..."
+    />
+    <app-select-field
+      [field]="form.severidad"
+      [options]="severidades"
+      optionLabel="label"
+      optionValue="value"
+      label="Severidad"
+      placeholder="Seleccionar..."
+    />
+  </div>
+
+  <app-textarea-field
+    [field]="form.evidencia"
+    label="Evidencia"
+    placeholder="Evidencia objetiva..."
+    [rows]="2"
+  />
+
+  <div class="grid grid-cols-2 gap-4">
+    <app-select-field
+      [field]="form.control_id"
+      [options]="controlesOptions()"
+      optionLabel="label"
+      optionValue="value"
+      label="Control vinculado"
+      placeholder="Sin control"
+      [searchable]="true"
+      [clearable]="true"
+    />
+    <app-select-field
+      [field]="form.auditoria_id"
+      [options]="auditoriasOptions()"
+      optionLabel="label"
+      optionValue="value"
+      label="Auditoría vinculada"
+      placeholder="Sin auditoría"
+      [searchable]="true"
+      [clearable]="true"
+    />
+  </div>
+
+  <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+    <app-button
+      label="Cancelar"
+      variant="outlined"
+      severity="contrast"
+      (clicked)="cancelled.emit()"
+      [disabled]="submitting()"
+    />
+    <app-button
+      [label]="isEdit() ? 'Actualizar' : 'Crear'"
+      severity="primary"
+      type="submit"
+      [loading]="submitting()"
+    />
+  </div>
+</form>

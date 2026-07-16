@@ -1,0 +1,46 @@
+@if (visible()) {
+  @if (modal()) {
+    <div
+      class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center"
+      (click)="onBackdropClick()"
+      (keydown)="onKeydown($event)"
+      tabindex="-1"
+    >
+      <div
+        class="bg-white rounded-xl shadow-xl w-full mx-4 flex flex-col max-h-[90vh] z-50"
+        [class]="sizeClass[size()]"
+        (click)="$event.stopPropagation()"
+        role="dialog"
+        [attr.aria-modal]="true"
+        [attr.aria-label]="header()"
+      >
+        <!-- Header -->
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-gris shrink-0">
+          <div class="font-semibold text-primary text-sm">
+            <ng-content select="[dialog-header]">{{ header() }}</ng-content>
+          </div>
+          @if (closable()) {
+            <button
+              class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+              (click)="close()"
+              title="Cerrar"
+            >
+              <svg class="text-sm" [pIcon]="'times'"></svg>
+            </button>
+          }
+        </div>
+
+        <!-- Body -->
+        <div class="overflow-y-auto flex-1 px-5 py-4">
+          <ng-content></ng-content>
+        </div>
+
+        <!-- Footer -->
+        <div class="border-t border-gris px-5 py-3 flex items-center justify-end gap-2 shrink-0 bg-gray-50 rounded-b-xl">
+          <ng-content select="[dialog-footer]">
+          </ng-content>
+        </div>
+      </div>
+    </div>
+  }
+}

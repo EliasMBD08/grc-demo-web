@@ -1,0 +1,50 @@
+<div
+  class="bg-white rounded-xl border border-gris shadow-sm overflow-hidden flex flex-col min-h-0"
+  [class.hover:shadow-md]="hoverable()"
+  [class.transition-shadow]="hoverable()"
+  [class.cursor-pointer]="hoverable()"
+  [class.flex-1]="scrollable()"
+>
+  @if (title() || subtitle() || headerTpl()) {
+    <div
+      class="px-5 py-4 border-b border-gris flex items-center justify-between gap-3 shrink-0"
+      [class.sticky]="stickyHeader()"
+      [class.top-0]="stickyHeader()"
+      [class.bg-white]="stickyHeader()"
+      [class.z-10]="stickyHeader()"
+      [class]="headerClass()"
+    >
+      <div class="flex flex-col min-w-0">
+        @if (title()) {
+          <h3 class="text-sm font-semibold text-gray-800">{{ title() }}</h3>
+        }
+        @if (subtitle()) {
+          <p class="text-xs text-gray-500 mt-0.5">{{ subtitle() }}</p>
+        }
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        @if (headerTpl(); as tpl) {
+          <ng-container [ngTemplateOutlet]="tpl"></ng-container>
+        }
+      </div>
+    </div>
+  }
+
+  <div
+    class="px-5 py-4 min-h-0"
+    [class.flex-1]="scrollable()"
+    [class.overflow-y-auto]="scrollable()"
+    [class]="bodyClass()"
+  >
+    <ng-content></ng-content>
+  </div>
+
+  @if (footerTpl(); as tpl) {
+    <div
+      class="px-5 py-3 border-t border-gris bg-gray-50 shrink-0"
+      [class]="footerClass()"
+    >
+      <ng-container [ngTemplateOutlet]="tpl"></ng-container>
+    </div>
+  }
+</div>

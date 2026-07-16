@@ -1,0 +1,148 @@
+<div class="field-wrapper">
+
+  @if (label()) {
+    <label class="field-label">
+      {{ label() }}
+      @if (tooltip()) {
+        <svg class="text-xs text-gray-400 cursor-help"
+             [appTooltip]="tooltip()!"
+             [tooltipPosition]="tooltipPosition()"
+             [pIcon]="'info-circle'"></svg>
+      }
+    </label>
+  }
+
+  <!-- Trigger -->
+  <div
+    #trigger
+    role="combobox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-disabled]="disabled()"
+    tabindex="0"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+    class="field-trigger"
+    [class.is-error]="!!fieldErrors() && fieldErrors().lenght > 0"
+    [class.is-disabled]="disabled()"
+  >
+    <div class="flex-1 min-w-0 truncate text-sm">
+      @if (selectedOption()) {
+        @if (selectedItemTpl()) {
+          <ng-container
+            [ngTemplateOutlet]="selectedItemTpl()!"
+            [ngTemplateOutletContext]="{ $implicit: selectedOption() }">
+          </ng-container>
+        } @else {
+          <span>{{ getLabel(selectedOption()!) }}</span>
+        }
+      } @else {
+        <span class="text-gray-400">{{ placeholder() }}</span>
+      }
+    </div>
+
+    @if (clearable() && hasValue() && !disabled()) {
+      <button
+        type="button"
+        class="field-clear"
+        (click)="clearSelection(); $event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+        tabindex="-1"
+        aria-label="Limpiar selección"
+      >
+        <svg class="text-xs" [pIcon]="'times-circle'"></svg>
+      </button>
+    }
+
+    <div class="shrink-0 ml-2 text-gray-400">
+      @if (dropdownIconTpl()) {
+        <ng-container [ngTemplateOutlet]="dropdownIconTpl()!"></ng-container>
+      } @else {
+        <svg class="text-xs transition-transform duration-150"
+             [class.rotate-180]="isOpen()"
+             [pIcon]="isOpen() ? 'chevron-up' : 'chevron-down'"></svg>
+      }
+    </div>
+  </div>
+
+  <!-- Dropdown panel (portaled via CDK Overlay) -->
+  <ng-template #dropdownPanel>
+    <div class="select-field-panel animate-fade-in-down" data-open="true">
+      @if (headerTpl() || searchable()) {
+        <div class="select-field-panel__header">
+          @if (headerTpl()) {
+            <ng-container [ngTemplateOutlet]="headerTpl()!"></ng-container>
+          }
+          @if (searchable()) {
+            <div class="select-field-panel__search">
+              <svg class="text-xs text-gray-400 shrink-0" [pIcon]="'search'"></svg>
+              <input
+                #searchInput
+                type="text"
+                class="select-field-panel__search-input"
+                [placeholder]="searchPlaceholder()"
+                [value]="searchTerm()"
+                (input)="onSearchInput($event)"
+                (keydown)="onSearchKeydown($event)"
+                (click)="$event.stopPropagation()"
+              />
+              @if (searchTerm()) {
+                <button
+                  type="button"
+                  class="select-field-panel__search-clear"
+                  (click)="clearSearch()"
+                  tabindex="-1"
+                  aria-label="Limpiar búsqueda"
+                >
+                  <svg class="text-xs" [pIcon]="'times-circle'"></svg>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @for (option of filteredOptions(); track $index; let i = $index) {
+        <div
+          role="option"
+          [attr.data-idx]="i"
+          [attr.aria-selected]="getOptionValue(option) === field()?.()?.value?.()"
+          (click)="selectOption(option)"
+          (mouseenter)="focusedIndex.set(i)"
+          class="dropdown-item"
+          [class.is-selected]="getOptionValue(option) === field()?.()?.value?.()"
+          [class.is-focused]="focusedIndex() === i"
+        >
+          @if (itemTpl()) {
+            <ng-container
+              [ngTemplateOutlet]="itemTpl()!"
+              [ngTemplateOutletContext]="{ $implicit: option }">
+            </ng-container>
+          } @else {
+            {{ getLabel(option) }}
+          }
+        </div>
+      } @empty {
+        <div class="dropdown-empty">
+          @if (searchTerm()) {
+            Sin resultados para «{{ searchTerm() }}»
+          } @else {
+            Sin opciones
+          }
+        </div>
+      }
+
+      @if (footerTpl()) {
+        <ng-container [ngTemplateOutlet]="footerTpl()!"></ng-container>
+      }
+    </div>
+  </ng-template>
+
+  @if (fieldErrors() && fieldErrors().lenght > 0) {
+    <span class="field-error-msg">
+      <svg class="text-xs" [pIcon]="'exclamation-circle'"></svg>
+      {{ fieldErrors()![0]?.message }}
+    </span>
+  }
+
+</div>

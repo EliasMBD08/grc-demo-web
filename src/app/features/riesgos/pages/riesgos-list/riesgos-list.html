@@ -1,0 +1,220 @@
+<!-- src/app/features/riesgos/pages/riesgos-list/riesgos-list.html -->
+<div class="flex items-center justify-between mb-4">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Riesgos</h1>
+    <p class="text-sm text-gray-500 mt-1">Identificación, evaluación y tratamiento de riesgos</p>
+  </div>
+  <app-button
+    label="Nuevo riesgo"
+    icon="plus"
+    severity="primary"
+    (clicked)="abrirCrear()"
+  />
+</div>
+
+<app-card>
+  <!-- Filtros -->
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <div class="search-wrapper flex-1 min-w-50">
+      <svg class="search-icon text-sm" [pIcon]="'search'"></svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por código o nombre..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+    </div>
+    <app-filter-dropdown
+      [options]="estados"
+      [value]="filtroEstado()"
+      label="Estado"
+      placeholder="Todos"
+      [block]="false"
+      (valueChange)="filtroEstado.set($event)"
+    />
+    <app-filter-dropdown
+      [options]="niveles"
+      [value]="filtroNivel()"
+      label="Nivel"
+      placeholder="Todos"
+      [block]="false"
+      (valueChange)="filtroNivel.set($event)"
+    />
+    <app-button
+      icon="refresh"
+      variant="text"
+      severity="contrast"
+      (clicked)="recargar()"
+      [iconLoading]="data.isLoading()"
+    />
+  </div>
+
+  <!-- Tabla -->
+  @if (data.isLoading() && !data.value()) {
+    <div class="flex items-center justify-center py-12">
+      <svg class="text-2xl text-primary animate-spin" [pIcon]="'spinner'"></svg>
+    </div>
+  } @else if (data.error()) {
+    <div class="msg msg-error">
+      <svg class="text-base shrink-0" [pIcon]="'times-circle'"></svg>
+      <span>Error al cargar riesgos.</span>
+    </div>
+  } @else if (riesgosFiltrados().length === 0) {
+    <p class="text-sm text-gray-400 italic py-8 text-center">
+      {{ riesgos().length === 0 ? 'No hay riesgos registrados' : 'No hay riesgos que coincidan con los filtros' }}
+    </p>
+  } @else {
+    <div class="table-container">
+      <table class="table-root">
+        <thead>
+          <tr class="table-header-row">
+            <th class="table-th">Código</th>
+            <th class="table-th">Nombre</th>
+            <th class="table-th">Categoría</th>
+            <th class="table-th">Nivel</th>
+            <th class="table-th">P × I</th>
+            <th class="table-th">Estado</th>
+            <th class="table-th">Responsable</th>
+            <th class="table-th text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of riesgosFiltrados(); track r.id) {
+            <tr class="table-tr">
+              <td class="table-td font-mono text-xs">{{ r.codigo }}</td>
+              <td class="table-td font-medium text-gray-800 max-w-xs truncate" [title]="r.nombre">
+                {{ r.nombre }}
+              </td>
+              <td class="table-td">{{ r.categoria }}</td>
+              <td class="table-td">
+                <span [class]="NIVEL_RIESGO_CLASS[r.nivel_inherente]">
+                  {{ NIVEL_RIESGO_LABEL[r.nivel_inherente] }}
+                </span>
+              </td>
+              <td class="table-td text-xs font-mono">{{ r.probabilidad }} × {{ r.impacto }}</td>
+              <td class="table-td">{{ ESTADO_RIESGO_LABEL[r.estado] }}</td>
+              <td class="table-td">{{ r.responsable }}</td>
+              <td class="table-td">
+                <div class="flex items-center justify-end gap-1">
+                  <app-button
+                    icon="shield"
+                    variant="text"
+                    severity="info"
+                    size="sm"
+                    tooltip="Ver controles"
+                    (clicked)="irAControles(r)"
+                  />
+                  <app-button
+                    icon="calculator"
+                    variant="text"
+                    severity="warning"
+                    size="sm"
+                    tooltip="Reevaluar"
+                    (clicked)="abrirEvaluar(r)"
+                  />
+                  <app-button
+                    icon="arrow-right-arrow-left"
+                    variant="text"
+                    severity="primary"
+                    size="sm"
+                    tooltip="Cambiar estado"
+                    (clicked)="abrirCambiarEstado(r)"
+                  />
+                  <app-button
+                    icon="pencil"
+                    variant="text"
+                    severity="contrast"
+                    size="sm"
+                    tooltip="Editar"
+                    (clicked)="abrirEditar(r)"
+                  />
+                  <app-button
+                    icon="trash"
+                    variant="text"
+                    severity="danger"
+                    size="sm"
+                    tooltip="Eliminar"
+                    (clicked)="eliminar(r)"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>
+
+<!-- Modal: Crear/Editar -->
+<app-dialog
+  [visible]="modalFormOpen()"
+  [header]="riesgoEdit() ? 'Editar riesgo ' + riesgoEdit()!.codigo : 'Nuevo riesgo'"
+  size="lg"
+  (closed)="cerrarForm()"
+>
+  <app-riesgo-form
+    [riesgo]="riesgoEdit()"
+    (saved)="onSaved()"
+    (cancelled)="cerrarForm()"
+  />
+</app-dialog>
+
+<!-- Modal: Evaluar -->
+<app-dialog
+  [visible]="modalEvaluarOpen()"
+  [header]="'Reevaluar riesgo ' + (riesgoEvaluar()?.codigo ?? '')"
+  size="md"
+  (closed)="cerrarEvaluar()"
+>
+  <form (submit)="onSubmitEvaluar($event)" novalidate class="space-y-4">
+    <p class="text-sm text-gray-600">
+      Ingresa probabilidad e impacto para recalcular el nivel inherente.
+      El estado se transiciona automáticamente a <strong>evaluado</strong>.
+    </p>
+    <div class="grid grid-cols-2 gap-4">
+      <app-text-input
+        [field]="evaluarForm.probabilidad"
+        type="number"
+        label="Probabilidad (1-5)"
+      />
+      <app-text-input
+        [field]="evaluarForm.impacto"
+        type="number"
+        label="Impacto (1-5)"
+      />
+    </div>
+    <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+      <app-button label="Cancelar" variant="outlined" severity="contrast" (clicked)="cerrarEvaluar()" />
+      <app-button label="Evaluar" severity="warning" type="submit" />
+    </div>
+  </form>
+</app-dialog>
+
+<!-- Modal: Cambiar estado -->
+<app-dialog
+  [visible]="modalEstadoOpen()"
+  [header]="'Cambiar estado: ' + (riesgoEstado()?.codigo ?? '')"
+  size="sm"
+  (closed)="cerrarCambiarEstado()"
+>
+  <div class="space-y-4">
+    <p class="text-sm text-gray-600">
+      Estado actual:
+      <strong>{{ riesgoEstado()?.estado ? ESTADO_RIESGO_LABEL[riesgoEstado()!.estado] : '' }}</strong>
+    </p>
+    <app-select-field
+      [field]="nuevoEstadoForm.estado"
+      [options]="estadoOptions"
+      optionLabel="label"
+      optionValue="value"
+      label="Nuevo estado"
+      placeholder="Seleccionar..."
+    />
+    <div dialog-footer class="flex items-center justify-end gap-2 pt-2">
+      <app-button label="Cancelar" variant="outlined" severity="contrast" (clicked)="cerrarCambiarEstado()" />
+      <app-button label="Cambiar" severity="primary" (clicked)="confirmarCambiarEstado()" />
+    </div>
+  </div>
+</app-dialog>

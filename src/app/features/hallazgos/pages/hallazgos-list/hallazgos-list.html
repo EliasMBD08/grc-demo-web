@@ -1,0 +1,166 @@
+<!-- src/app/features/hallazgos/pages/hallazgos-list/hallazgos-list.html -->
+<div class="flex items-center justify-between mb-4">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Hallazgos</h1>
+    <p class="text-sm text-gray-500 mt-1">Gestión de hallazgos detectados en auditorías</p>
+  </div>
+  <app-button
+    label="Nuevo hallazgo"
+    icon="plus"
+    severity="primary"
+    (clicked)="abrirCrear()"
+  />
+</div>
+
+<app-card>
+  <!-- Filtros -->
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <div class="search-wrapper flex-1 min-w-50">
+      <svg class="search-icon text-sm" [pIcon]="'search'"></svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por código o título..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+    </div>
+    <app-filter-dropdown
+      [options]="severidades"
+      [value]="filtroSeveridad()"
+      label="Severidad"
+      placeholder="Todas"
+      [block]="false"
+      (valueChange)="filtroSeveridad.set($event)"
+    />
+    <app-filter-dropdown
+      [options]="estados"
+      [value]="filtroEstado()"
+      label="Estado"
+      placeholder="Todos"
+      [block]="false"
+      (valueChange)="filtroEstado.set($event)"
+    />
+    <app-filter-dropdown
+      [options]="auditoriasOptions()"
+      [value]="filtroAuditoria()"
+      label="Auditoría"
+      placeholder="Todas"
+      [block]="false"
+      [searchable]="true"
+      (valueChange)="aplicarFiltroAuditoria($event)"
+    />
+    <app-filter-dropdown
+      [options]="controlesOptions()"
+      [value]="filtroControl()"
+      label="Control"
+      placeholder="Todos"
+      [block]="false"
+      [searchable]="true"
+      (valueChange)="aplicarFiltroControl($event)"
+    />
+    <app-button
+      icon="refresh"
+      variant="text"
+      severity="contrast"
+      (clicked)="recargar()"
+      [iconLoading]="data.isLoading()"
+    />
+  </div>
+
+  @if (data.isLoading() && !data.value()) {
+    <div class="flex items-center justify-center py-12">
+      <svg class="text-2xl text-primary animate-spin" [pIcon]="'spinner'"></svg>
+    </div>
+  } @else if (data.error()) {
+    <div class="msg msg-error">
+      <svg class="text-base shrink-0" [pIcon]="'times-circle'"></svg>
+      <span>Error al cargar hallazgos.</span>
+    </div>
+  } @else if (hallazgosFiltrados().length === 0) {
+    <p class="text-sm text-gray-400 italic py-8 text-center">
+      {{ hallazgos().length === 0 ? 'No hay hallazgos registrados' : 'No hay hallazgos que coincidan con los filtros' }}
+    </p>
+  } @else {
+    <div class="table-container">
+      <table class="table-root">
+        <thead>
+          <tr class="table-header-row">
+            <th class="table-th">Código</th>
+            <th class="table-th">Título</th>
+            <th class="table-th">Tipo</th>
+            <th class="table-th">Severidad</th>
+            <th class="table-th">Estado</th>
+            <th class="table-th">Fecha detección</th>
+            <th class="table-th text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of hallazgosFiltrados(); track h.id) {
+            <tr class="table-tr">
+              <td class="table-td font-mono text-xs">{{ h.codigo }}</td>
+              <td class="table-td font-medium text-gray-800 max-w-xs truncate" [title]="h.titulo">
+                {{ h.titulo }}
+              </td>
+              <td class="table-td text-xs">{{ TIPO_HALLAZGO_LABEL[h.tipo] }}</td>
+              <td class="table-td">
+                <span [class]="SEVERIDAD_CLASS[h.severidad]">{{ SEVERIDAD_LABEL[h.severidad] }}</span>
+              </td>
+              <td class="table-td">
+                <span [class]="ESTADO_HALLAZGO_CLASS[h.estado]">{{ ESTADO_HALLAZGO_LABEL[h.estado] }}</span>
+              </td>
+              <td class="table-td text-xs">{{ formatFecha(h.fecha_deteccion) }}</td>
+              <td class="table-td">
+                <div class="flex items-center justify-end gap-1">
+                  @if (h.estado === 'abierto') {
+                    <app-button
+                      label="Tratar"
+                      icon="play"
+                      variant="text"
+                      severity="info"
+                      size="sm"
+                      tooltip="Iniciar tratamiento"
+                      (clicked)="iniciarTratamiento(h)"
+                    />
+                  }
+                  @if (h.estado !== 'cerrado') {
+                    <app-button
+                      icon="check"
+                      variant="text"
+                      severity="success"
+                      size="sm"
+                      tooltip="Cerrar"
+                      (clicked)="cerrar(h)"
+                    />
+                  }
+                  <app-button
+                    icon="pencil"
+                    variant="text"
+                    severity="contrast"
+                    size="sm"
+                    tooltip="Editar"
+                    (clicked)="abrirEditar(h)"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>
+
+<!-- Modal crear/editar -->
+<app-dialog
+  [visible]="modalFormOpen()"
+  [header]="hallazgoEdit() ? 'Editar hallazgo ' + hallazgoEdit()!.codigo : 'Nuevo hallazgo'"
+  size="lg"
+  (closed)="cerrarForm()"
+>
+  <app-hallazgo-form
+    [hallazgo]="hallazgoEdit()"
+    (saved)="onSaved()"
+    (cancelled)="cerrarForm()"
+  />
+</app-dialog>

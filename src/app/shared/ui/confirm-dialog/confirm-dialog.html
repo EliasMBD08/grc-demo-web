@@ -1,0 +1,40 @@
+@if (svc.visible()) {
+  <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4" role="alertdialog">
+
+      <div class="px-6 pt-6 pb-4 text-center">
+        <i
+          class="pi text-4xl mb-3 block"
+          [class.pi-question-circle]="!opts()?.severity || opts()?.severity === 'primary'"
+          [class.pi-exclamation-triangle]="opts()?.severity === 'warning'"
+          [class.pi-times-circle]="opts()?.severity === 'danger'"
+          [class.text-primary]="!opts()?.severity || opts()?.severity === 'primary'"
+          [class.text-amber-500]="opts()?.severity === 'warning'"
+          [class.text-red-500]="opts()?.severity === 'danger'"
+        ></i>
+        @if (opts()?.header) {
+          <h3 class="font-semibold text-gray-800 mb-2 text-base">{{ opts()!.header }}</h3>
+        }
+        <p class="text-sm text-gray-600">{{ opts()?.message }}</p>
+      </div>
+
+      <div class="flex gap-2 px-6 pb-5 justify-center">
+        <button
+          class="px-4 py-1.5 text-sm border border-gris rounded-lg hover:bg-gray-50 transition-colors"
+          (click)="svc.reject()"
+        >{{ opts()?.rejectLabel ?? 'Cancelar' }}</button>
+        <button
+          class="px-4 py-1.5 text-sm rounded-lg text-white transition-colors"
+          [class.bg-primary]="!opts()?.severity || opts()?.severity === 'primary'"
+          [class.hover:bg-primary-hover]="!opts()?.severity || opts()?.severity === 'primary'"
+          [class.bg-red-600]="opts()?.severity === 'danger'"
+          [class.hover:bg-red-700]="opts()?.severity === 'danger'"
+          [class.bg-amber-500]="opts()?.severity === 'warning'"
+          [class.hover:bg-amber-600]="opts()?.severity === 'warning'"
+          (click)="svc.accept()"
+        >{{ opts()?.acceptLabel ?? 'Confirmar' }}</button>
+      </div>
+
+    </div>
+  </div>
+}
